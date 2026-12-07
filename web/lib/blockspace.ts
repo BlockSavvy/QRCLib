@@ -217,6 +217,27 @@ export function displayedTriple(target: Target, share: Share): string {
   return `${groupDigits(row.lbUniversal)} / ${groupDigits(row.lbStructural)} / ${groupDigits(row.ub)}`;
 }
 
+/** Whole days from an export decimal. Already-whole values stay put. */
+function wholeDay(value: string, direction: "down" | "up"): string {
+  const parsed = parseDec(value);
+  if (!parsed) return value;
+  const whole = parsed.n / parsed.d;
+  if (parsed.n % parsed.d === 0n || direction === "down") return whole.toString();
+  return (whole + 1n).toString();
+}
+
+/** One sentence. The numbers are the export decimals, floored or ceiled. Not new fields. */
+export function labSummaryNote(): string {
+  const parts = SHARES.map((share) => {
+    const row = headline("p2mr", share);
+    const lb = wholeDay(row.lbUniversal, "down");
+    const structural = wholeDay(row.lbStructural, "down");
+    const ub = wholeDay(row.ub, "up");
+    return `${SHARE_PERCENT[share]}% ${lb}/${structural}/${ub}`;
+  });
+  return `The lab summary rounds lower bounds down and upper bounds up to whole days (S_struct → P2MR: ${parts.join(", ")}).`;
+}
+
 export function envelopeAbcMatchesStruct(): boolean {
   return SHARES.every((share) => {
     const full = blockspaceExport.s_struct[share];

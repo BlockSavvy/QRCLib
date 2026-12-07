@@ -19,6 +19,7 @@ import {
   explain,
   groupDigits,
   headline,
+  labSummaryNote,
   labels,
   migrationBars,
   packingOptions,
@@ -353,6 +354,9 @@ export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: To
             <p data-testid="bound-triple" className="font-mono text-sm text-brass-2">
               {displayedTriple(target, share)} d
             </p>
+            <p data-testid="lab-summary" className="text-xs leading-relaxed text-muted">
+              {labSummaryNote()}
+            </p>
             <div className="flex flex-wrap gap-2">
               <BoundCell testId="lb-universal" value={head.lbUniversal} name={names.universal} field={head.fieldUniversal} tone="border-brass" />
               <BoundCell testId="lb-structural" value={head.lbStructural} name={names.structural} field={head.fieldStructural} tone="border-brass-2" />
@@ -435,18 +439,26 @@ export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: To
       <SpendTable selected={share} />
       <section className="border border-line bg-panel p-4 sm:p-5" id="blockspace-record" aria-label="Radical honesty">
         <p className="font-mono text-[11px] tracking-wide text-brass">RADICAL HONESTY</p>
-        <h2 className="mt-2 text-lg font-medium">{record.status}</h2>
+        <h2 className="mt-2 text-lg font-medium" data-testid="honesty-status">
+          {record.status}
+        </h2>
         <div className="mt-4 space-y-3 text-sm leading-relaxed">
-          <p className="text-paper">
-            A 3-skeptic panel recorded {record.status} for run {record.runId}. The status field inside the vendored export
-            predates that panel and still reads: {record.exportStatus}
-          </p>
+          <p className="text-paper">A 3-skeptic panel recorded this status for run {record.runId}.</p>
           <p className="text-muted">
             Private lab run {record.runId}. Recorded under claims/{record.runId} in the private lab repository. This page
             does not link to it.
           </p>
+          <p data-testid="null-test" className="text-paper">
+            Null test: 739 bound-affecting decoys, 0 accepted, p = 1/740 (from the lab run&apos;s claim package, not this export).
+          </p>
           <Reading>{record.statement}</Reading>
           <dl className="space-y-3">
+            <div>
+              <dt className="font-mono text-[10px] text-brass">export file status field (written before the panel ran)</dt>
+              <dd data-testid="export-status-field" className="mt-1 text-xs text-muted">
+                {record.exportStatus}
+              </dd>
+            </div>
             <div>
               <dt className="font-mono text-[10px] text-brass">PREREG sha256</dt>
               <dd data-testid="prereg-sha256" className="mt-1 break-all font-mono text-xs text-paper">

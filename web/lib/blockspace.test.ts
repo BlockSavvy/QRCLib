@@ -16,6 +16,7 @@ import {
   explain,
   groupDigits,
   headline,
+  labSummaryNote,
   parseShare,
   record,
   spendRows,
@@ -98,6 +99,10 @@ test("displayed S_struct and PQB bounds equal the export", () => {
   }
 
   assert.equal(displayedTriple("p2mr", "0.10"), "155.8 / 190.4 / 462.7");
+  assert.equal(
+    labSummaryNote(),
+    "The lab summary rounds lower bounds down and upper bounds up to whole days (S_struct → P2MR: 10% 155/190/463, 25% 62/76/185, 50% 31/38/93, 100% 15/19/47).",
+  );
   assert.equal(displayedTriple("p2mr", "0.25"), "62.3 / 76.1 / 184.8");
   assert.equal(displayedTriple("p2mr", "0.50"), "31.1 / 38.0 / 92.3");
   assert.equal(displayedTriple("p2mr", "1.00"), "15.5 / 19.0 / 46.2");
@@ -278,4 +283,9 @@ test("the page source does not hardcode day counts or call the network", () => {
   assert.equal(ui.includes(STATEMENT), false);
   assert.match(ui, /record\.statement/);
   assert.match(ui, /record\.p2mrLabel|head\.bip360/);
+  assert.match(ui, /labSummaryNote\(\)/);
+  assert.match(ui, /export file status field \(written before the panel ran\)/);
+  assert.match(ui, /Null test: 739 bound-affecting decoys, 0 accepted, p = 1\/740 \(from the lab run&apos;s claim package, not this export\)\./);
+  assert.equal(ui.includes("still reads"), false);
+  assert.equal(ui.includes("PROMISING"), false);
 });
