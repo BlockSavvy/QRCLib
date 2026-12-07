@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Nav } from "@/components/nav";
+import { ZeroNetworkBanner } from "@/components/zero-network";
 import "./globals.css";
 
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-sans" });
@@ -8,7 +9,7 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--f
 
 export const metadata: Metadata = {
   title: "QRCLib",
-  description: "A working tour of hybrid post-quantum keys, signatures, mail, and a Bitcoin commitment.",
+  description: "Hybrid post-quantum keys, and a Bitcoin workbench that commits 32 bytes without changing consensus.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +17,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${sans.variable} ${mono.variable} font-sans`}>
         <Nav />
-        <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
+        <ZeroNetworkBanner />
+        {children}
       </body>
     </html>
   );

@@ -6,11 +6,12 @@ import { Action, Note, Panel, Reading } from "@/components/ui";
 import { runBench, type Bench } from "@/lib/pq";
 
 const tour = [
+  ["/workbench", "Bitcoin Workbench", "P2WPKH or P2TR. Commit 32 bytes. The signature stays off chain."],
   ["/exchange", "Exchange", "Two parties agree on a secret. Hashes cannot do this part."],
   ["/sign", "Sign", "Lattice plus Ed25519. Both halves must pass. Aimed at a quantum computer."],
   ["/hash", "Hash", "SLH-DSA. No lattice and no curve. Larger today, not smaller."],
   ["/messages", "Mail", "That secret becomes an encrypted session. It is not forward secret."],
-  ["/bitcoin", "Bitcoin", "Leave the address unused. Commit 32 bytes. Keep the signature off chain."],
+  ["/bitcoin", "Bitcoin", "The older P2PKH page. Same limit: the chain only sees the commitment."],
   ["/envelope", "Envelope", "A lattice computation with a short horizon, not archival secrecy."],
 ];
 
@@ -56,12 +57,12 @@ const advice: Record<Job, Record<Worry, { href: string; title: string; body: str
   },
   btc: {
     quantum: {
-      href: "/bitcoin",
+      href: "/workbench",
       title: "Do not reveal the secp256k1 key",
       body: "An address that has never sent a transaction has not published its public key. When you do spend, miners still check secp256k1. The post-quantum signature stays off chain, behind a 32-byte commitment.",
     },
     structure: {
-      href: "/bitcoin",
+      href: "/workbench",
       title: "Same operational rule",
       body: "Gather a multisig off chain, so the individual signatures are not published. A break then degrades to whoever holds the bundle, not to the whole network. Do not rush a migration to do this.",
     },

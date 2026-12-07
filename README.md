@@ -71,7 +71,9 @@ pytest -q
 ```
 
 The Bitcoin example signs an off-chain attestation and prints a 34-byte
-`OP_RETURN` commitment. It does not change Bitcoin consensus. The messaging
+`OP_RETURN` commitment. `PQAttestationSigner` does this for a P2WPKH or
+key-path P2TR output. `QuantumProtectedWallet` is the older P2PKH statement
+and warns on use. Neither changes Bitcoin consensus. The messaging
 example is not forward secret. The lattice example is approximate and assumes
 a semi-honest agent. All three limits are spelled out in
 [SECURITY.md](SECURITY.md) and [docs/api.md](docs/api.md).
@@ -79,10 +81,12 @@ a semi-honest agent. All three limits are spelled out in
 ## Demo
 
 The Next.js app in [`web/`](web/) is what [pqcl.aiya.sh](https://pqcl.aiya.sh) deploys.
-The browser runs the same X-Wing and hybrid signature constructions as `qrclib.hybrid` (`@noble/post-quantum`).
+The browser runs the same X-Wing and hybrid signature constructions as `qrclib.hybrid` (`@noble/post-quantum`),
+and hashes with `@noble/hashes`.
 `/hash` runs SLH-DSA-SHA2-128f in the browser only. `cryptography` 50 does not ship FIPS 205, and this
-library does not vendor a second copy. The mailbox is not forward secret. The Bitcoin page commits 32 bytes;
-it does not change consensus. CKKS stays in `examples/lhe_example.py` and is a short-horizon lattice computation.
+library does not vendor a second copy. The mailbox is not forward secret. The Bitcoin Workbench commits 32 bytes
+for a P2WPKH or P2TR script; it does not change consensus. Pages that run that cryptography in the browser are
+marked Zero-Network. The envelope page is not, because CKKS stays in `examples/lhe_example.py`.
 
 ## Layout
 
@@ -92,11 +96,14 @@ src/qrclib/dsa.py        ML-DSA
 src/qrclib/hybrid.py     X-Wing and the hybrid signature
 src/qrclib/seal.py       AES-GCM under X-Wing, signed
 src/qrclib/messaging.py  two-party mailbox
-src/qrclib/bitcoin.py    off-chain attestation
+src/qrclib/bitcoin.py    off-chain P2WPKH and P2TR attestation
 src/qrclib/lhe.py        CKKS envelope (optional)
 ```
 
-Screenshots in `screenshots/` are from the earlier demo and show the old UI.
+Screenshots of the previous demo UI are in `screenshots/archive/`. They are
+not the current pages. The same files used to be served from
+`web/public/screenshots/` and were removed from there; nothing in the app
+referenced them.
 
 ## License
 

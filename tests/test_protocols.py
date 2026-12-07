@@ -39,7 +39,8 @@ def test_mailbox():
 
 
 def test_bitcoin_attestation_commitment_fits_op_return():
-    wallet = QuantumProtectedWallet.generate()
+    with pytest.deprecated_call():
+        wallet = QuantumProtectedWallet.generate()
     txid = "ab" * 32
     attestation = wallet.protect_transaction(txid, timestamp="2026-10-08T17:00:00Z")
     assert attestation.verify()
