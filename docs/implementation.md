@@ -59,4 +59,5 @@ key, the hybrid public key, and the timestamp. The hybrid signature wrapped
 around that message is still ML-DSA-65 concatenated with Ed25519. P2WPKH and
 P2TR scripts and sighashes follow BIP-141, BIP-143, BIP-340, BIP-341, and
 BIP-174. PSBT version 2, script-path Taproot, and BIP-143 hash types other
-than `SIGHASH_ALL` are refused.
+than `SIGHASH_ALL` are refused. `qrclib.exposure` repeats those script
+recognizers for a score the workbench shows in full. It does not query a node.

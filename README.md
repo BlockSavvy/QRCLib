@@ -84,9 +84,10 @@ The Next.js app in [`web/`](web/) is what [pqcl.aiya.sh](https://pqcl.aiya.sh) d
 The browser runs the same X-Wing and hybrid signature constructions as `qrclib.hybrid` (`@noble/post-quantum`),
 and hashes with `@noble/hashes`.
 `/hash` runs SLH-DSA-SHA2-128f in the browser only. `cryptography` 50 does not ship FIPS 205, and this
-library does not vendor a second copy. The mailbox is not forward secret. The Bitcoin Workbench commits 32 bytes
-for a P2WPKH or P2TR script; it does not change consensus. Pages that run that cryptography in the browser are
-marked Zero-Network. The envelope page is not, because CKKS stays in `examples/lhe_example.py`.
+library does not vendor a second copy. The mailbox is not forward secret. The Bitcoin Workbench classifies
+scripts you paste and can commit 32 bytes for a P2WPKH or P2TR sighash. It does not read the chain and it does
+not change consensus. Pages that run that cryptography in the browser are marked Zero-Network. The envelope page
+is not, because CKKS stays in `examples/lhe_example.py`.
 
 ## Layout
 
@@ -97,6 +98,7 @@ src/qrclib/hybrid.py     X-Wing and the hybrid signature
 src/qrclib/seal.py       AES-GCM under X-Wing, signed
 src/qrclib/messaging.py  two-party mailbox
 src/qrclib/bitcoin.py    off-chain P2WPKH and P2TR attestation
+src/qrclib/exposure.py   quantum-exposure labels for scripts you already have
 src/qrclib/lhe.py        CKKS envelope (optional)
 ```
 

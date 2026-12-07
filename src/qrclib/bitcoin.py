@@ -86,6 +86,8 @@ _TAPROOT_HASH_TYPES = frozenset({0x00, 0x01, 0x02, 0x03, 0x81, 0x82, 0x83})
 _PSBT_IN_NON_WITNESS_UTXO = 0x00
 _PSBT_IN_WITNESS_UTXO = 0x01
 _PSBT_IN_SIGHASH_TYPE = 0x03
+_PSBT_IN_REDEEM_SCRIPT = 0x04
+_PSBT_IN_FINAL_SCRIPTWITNESS = 0x08
 _PSBT_IN_TAP_SCRIPT_SIG = 0x14
 _PSBT_IN_TAP_LEAF_SCRIPT = 0x15
 _PSBT_IN_TAP_INTERNAL_KEY = 0x17
@@ -277,6 +279,77 @@ def encode_segwit_address(hrp: str, version: int, program: bytes) -> str:
     return hrp + "1" + "".join(_BECH32_CHARSET[d] for d in combined)
 
 
+def _convertbits_strict(data: list[int], from_bits: int, to_bits: int) -> bytes | None:
+    """BIP-173 conversion with padding rejected. Used when decoding, not encoding."""
+    acc = 0
+    bits = 0
+    out = bytearray()
+    maxv = (1 << to_bits) - 1
+    max_acc = (1 << (from_bits + to_bits - 1)) - 1
+    for value in data:
+        if value < 0 or value >> from_bits:
+            return None
+        acc = ((acc << from_bits) | value) & max_acc
+        bits += from_bits
+        while bits >= to_bits:
+            bits -= to_bits
+            out.append((acc >> bits) & maxv)
+    if bits >= from_bits or ((acc << (to_bits - bits)) & maxv):
+        return None
+    return bytes(out)
+
+
+def decode_segwit_address(address: str) -> tuple[str, int, bytes]:
+    """BIP-173 for witness v0, BIP-350 for witness v1 and above.
+
+    Returns ``(human-readable part, witness version, program)``. The
+    human-readable part is not required to be ``bc``; callers that only
+    accept Bitcoin payment addresses check that themselves. Mixed case,
+    a bad checksum, a non-zero padding bit, and a version 0 program that
+    is not 20 or 32 bytes are rejected. Version 0 must be Bech32. Version
+    1 and above must be Bech32m.
+    """
+    if not isinstance(address, str) or not address:
+        raise ValueError("address must be a string")
+    if any(ord(char) < 33 or ord(char) > 126 for char in address):
+        raise ValueError("address has a non-printable character")
+    if address.lower() != address and address.upper() != address:
+        raise ValueError("address mixes upper and lower case")
+    text = address.lower()
+    if len(text) > 90:
+        raise ValueError("address is longer than 90 characters")
+    split_at = text.rfind("1")
+    if split_at < 1 or split_at + 7 > len(text):
+        raise ValueError("address is missing a separator or a checksum")
+    hrp = text[:split_at]
+    try:
+        data = [_BECH32_CHARSET.index(char) for char in text[split_at + 1 :]]
+    except ValueError as exc:
+        raise ValueError("address has a character outside the bech32 set") from exc
+    polymod = _bech32_polymod(_bech32_hrp_expand(hrp) + data)
+    if polymod == _BECH32_CONST:
+        spec = "bech32"
+    elif polymod == _BECH32M_CONST:
+        spec = "bech32m"
+    else:
+        raise ValueError("address checksum does not match")
+    version = data[0]
+    if version > 16:
+        raise ValueError("witness version must be 0 through 16")
+    program = _convertbits_strict(data[1:-6], 5, 8)
+    if program is None:
+        raise ValueError("witness program padding is invalid")
+    if not 2 <= len(program) <= 40:
+        raise ValueError("witness program must be 2 to 40 bytes")
+    if version == 0 and len(program) not in (20, 32):
+        raise ValueError("a version 0 witness program must be 20 or 32 bytes")
+    if version == 0 and spec != "bech32":
+        raise ValueError("a version 0 address must use bech32, not bech32m")
+    if version > 0 and spec != "bech32m":
+        raise ValueError("a version 1 or higher address must use bech32m, not bech32")
+    return hrp, version, program
+
+
 def p2pkh_address(compressed_pubkey: bytes) -> str:
     if len(compressed_pubkey) != 33 or compressed_pubkey[0] not in (2, 3):
         raise ValueError("expected a 33-byte compressed secp256k1 public key")
@@ -433,7 +506,7 @@ def serialize_unsigned_transaction(tx: BitcoinTx) -> bytes:
     return b"".join(parts)
 
 
-def _parse_raw_tx(data: bytes, *, allow_witness: bool) -> tuple[BitcoinTx, bytes]:
+def _parse_raw_tx(data: bytes, *, allow_witness: bool) -> tuple[BitcoinTx, bytes, tuple[InspectedInput, ...]]:
     if len(data) > 4_000_000:
         raise ValueError("transaction is larger than 4,000,000 bytes")
     reader = _Reader(data)
@@ -448,6 +521,7 @@ def _parse_raw_tx(data: bytes, *, allow_witness: bool) -> tuple[BitcoinTx, bytes
     if n_in > 100_000:
         raise ValueError("too many inputs")
     inputs: list[TxIn] = []
+    inspected: list[InspectedInput] = []
     legacy_inputs = bytearray()
     for _ in range(n_in):
         prev = reader.take(32)
@@ -458,6 +532,7 @@ def _parse_raw_tx(data: bytes, *, allow_witness: bool) -> tuple[BitcoinTx, bytes
         script_sig = reader.take(script_len)
         sequence = reader.u32()
         inputs.append(TxIn(prev, vout, sequence, 0, b"", False))
+        inspected.append(InspectedInput(script_sig, ()))
         legacy_inputs += prev + vout.to_bytes(4, "little") + _ser_script(script_sig) + sequence.to_bytes(4, "little")
     n_out = reader.compact()
     if n_out > 100_000:
@@ -473,15 +548,17 @@ def _parse_raw_tx(data: bytes, *, allow_witness: bool) -> tuple[BitcoinTx, bytes
         outputs.append(TxOut(value, script))
         legacy_outputs += value.to_bytes(8, "little") + _ser_script(script)
     if witness:
-        for _ in range(n_in):
+        for index in range(n_in):
             stack = reader.compact()
             if stack > 100_000:
                 raise ValueError("witness stack is too large")
+            items: list[bytes] = []
             for _item in range(stack):
                 item_len = reader.compact()
                 if item_len > 4_000_000:
                     raise ValueError("witness item is too large")
-                reader.take(item_len)
+                items.append(reader.take(item_len))
+            inspected[index] = InspectedInput(inspected[index].script_sig, tuple(items))
     locktime = reader.u32()
     if reader.remaining():
         raise ValueError("trailing bytes in transaction")
@@ -493,7 +570,7 @@ def _parse_raw_tx(data: bytes, *, allow_witness: bool) -> tuple[BitcoinTx, bytes
         + bytes(legacy_outputs)
         + locktime.to_bytes(4, "little")
     )
-    return BitcoinTx(version, tuple(inputs), tuple(outputs), locktime), _hash256(legacy)
+    return BitcoinTx(version, tuple(inputs), tuple(outputs), locktime), _hash256(legacy), tuple(inspected)
 
 
 def parse_transaction(raw: bytes) -> tuple[BitcoinTx, bytes]:
@@ -503,6 +580,19 @@ def parse_transaction(raw: bytes) -> tuple[BitcoinTx, bytes]:
     byte order (double SHA-256 of the non-witness serialization). Input values
     and previous scriptPubKeys are not in the transaction; ``utxo_known`` is
     false until :func:`attach_utxos`.
+    """
+    raw = _as_bytes(raw, name="transaction")
+    tx, txid, _inspected = _parse_raw_tx(raw, allow_witness=True)
+    return tx, txid
+
+
+def inspect_transaction(raw: bytes) -> tuple[BitcoinTx, bytes, tuple[InspectedInput, ...]]:
+    """Parse a transaction and keep the scriptSigs and witnesses.
+
+    ``parse_transaction`` drops those bytes because a sighash does not use
+    them. The exposure auditor does: a supplied spend can show a public key
+    that the output script only committed to as a hash. ``txid`` is still
+    internal byte order.
     """
     raw = _as_bytes(raw, name="transaction")
     return _parse_raw_tx(raw, allow_witness=True)
@@ -605,11 +695,21 @@ def bip341_sighash(tx: BitcoinTx, input_index: int, hash_type: int = SIGHASH_DEF
 
 
 @dataclass(frozen=True)
+class InspectedInput:
+    """scriptSig and witness from a supplied transaction. Not used for sighash."""
+
+    script_sig: bytes
+    witness: tuple[bytes, ...]
+
+
+@dataclass(frozen=True)
 class PsbtInput:
     sighash_type: int | None
     tap_internal_key: bytes | None
     tap_merkle_root: bytes | None
     has_script_path: bool
+    redeem_script: bytes | None = None
+    has_annex: bool = False
 
 
 @dataclass(frozen=True)
@@ -622,6 +722,42 @@ class Psbt:
 
     tx: BitcoinTx
     inputs: tuple[PsbtInput, ...]
+
+
+def _parse_witness_stack(raw: bytes) -> tuple[bytes, ...]:
+    reader = _Reader(raw)
+    count = reader.compact()
+    if count > 100_000:
+        raise ValueError("witness stack is too large")
+    items: list[bytes] = []
+    for _ in range(count):
+        item_len = reader.compact()
+        if item_len > 4_000_000:
+            raise ValueError("witness item is too large")
+        items.append(reader.take(item_len))
+    if reader.remaining():
+        raise ValueError("trailing bytes in final script witness")
+    return tuple(items)
+
+
+def _witness_has_annex(items: tuple[bytes, ...]) -> bool:
+    """BIP-341: the annex is present only when the stack has at least two items
+    and the last item begins with 0x50. A lone signature that happens to begin
+    with 0x50 is not an annex.
+    """
+    return len(items) >= 2 and bool(items[-1]) and items[-1][0] == 0x50
+
+
+def _is_p2wpkh_script(script: bytes) -> bool:
+    return len(script) == 22 and script[:2] == b"\x00\x14"
+
+
+def _is_p2wsh_script(script: bytes) -> bool:
+    return len(script) == 34 and script[:2] == b"\x00\x20"
+
+
+def _is_p2sh_script(script: bytes) -> bool:
+    return len(script) == 23 and script[:2] == b"\xa9\x14" and script.endswith(b"\x87")
 
 
 def _parse_witness_utxo(raw: bytes) -> TxOut:
@@ -676,7 +812,7 @@ def _psbt_bytes(psbt: bytes | str) -> bytes:
 
 
 def _utxo_from_previous(raw_tx: bytes, prev_txid: bytes, vout: int) -> TxOut:
-    previous, txid = _parse_raw_tx(raw_tx, allow_witness=True)
+    previous, txid, _inspected = _parse_raw_tx(raw_tx, allow_witness=True)
     if txid != prev_txid:
         raise ValueError("non-witness UTXO txid does not match the outpoint")
     if vout >= len(previous.outputs):
@@ -712,7 +848,7 @@ def parse_psbt(psbt: bytes | str) -> Psbt:
     if unsigned is None:
         raise ValueError("PSBT is missing the unsigned transaction")
     try:
-        tx, _txid = _parse_raw_tx(unsigned, allow_witness=False)
+        tx, _txid, _inspected = _parse_raw_tx(unsigned, allow_witness=False)
     except ValueError as exc:
         raise ValueError(f"could not parse the PSBT unsigned transaction: {exc}") from exc
     if not tx.inputs:
@@ -730,6 +866,8 @@ def parse_psbt(psbt: bytes | str) -> Psbt:
         internal: bytes | None = None
         merkle: bytes | None = None
         script_path = False
+        redeem: bytes | None = None
+        final_witness: tuple[bytes, ...] | None = None
         for key, value in pairs:
             kind = key[0]
             if kind == _PSBT_IN_NON_WITNESS_UTXO and len(key) == 1:
@@ -740,6 +878,10 @@ def parse_psbt(psbt: bytes | str) -> Psbt:
                 if len(value) != 4:
                     raise ValueError("PSBT sighash type must be 4 bytes")
                 sighash_type = int.from_bytes(value, "little")
+            elif kind == _PSBT_IN_REDEEM_SCRIPT and len(key) == 1:
+                redeem = value
+            elif kind == _PSBT_IN_FINAL_SCRIPTWITNESS and len(key) == 1:
+                final_witness = _parse_witness_stack(value)
             elif kind == _PSBT_IN_TAP_INTERNAL_KEY and len(key) == 1:
                 if len(value) != 32:
                     raise ValueError("PSBT taproot internal key must be 32 bytes")
@@ -760,7 +902,16 @@ def parse_psbt(psbt: bytes | str) -> Psbt:
             resolved.append(inp)
         else:
             resolved.append(TxIn(inp.prev_txid, inp.prev_vout, inp.sequence, utxo.value, utxo.script_pubkey, True))
-        metas.append(PsbtInput(sighash_type, internal, merkle, script_path))
+        metas.append(
+            PsbtInput(
+                sighash_type,
+                internal,
+                merkle,
+                script_path,
+                redeem,
+                _witness_has_annex(final_witness) if final_witness is not None else False,
+            )
+        )
     for index in range(len(tx.outputs)):
         try:
             _read_psbt_map(reader)
@@ -941,6 +1092,10 @@ class PQAttestationSigner:
         if not 0 <= input_index < len(tx.inputs):
             raise ValueError("input index out of range")
         spent = tx.inputs[input_index]
+        if _is_p2wsh_script(spent.script_pubkey):
+            raise ValueError("P2WSH is not supported")
+        if _is_p2sh_script(spent.script_pubkey):
+            raise ValueError("P2SH is not supported")
         if not spent.utxo_known or spent.script_pubkey != self.script_pubkey:
             raise ValueError("the input being attested does not spend this signer's output")
         if self.context is SpendContext.P2WPKH:
@@ -959,17 +1114,33 @@ class PQAttestationSigner:
         The PSBT is not modified. A missing sighash type means ``SIGHASH_ALL``
         for P2WPKH (BIP-174) and ``SIGHASH_DEFAULT`` for P2TR (BIP-341). When
         both a non-witness UTXO and a witness UTXO are present, they must
-        describe the same output. Script-path and non-empty Merkle-root fields
-        on the attested input are rejected.
+        describe the same output. Script-path fields, a non-empty Merkle root,
+        P2SH, P2SH-P2WPKH, P2SH-P2WSH, and P2WSH are rejected. A final witness
+        is an annex only when it has at least two items and the last begins
+        with ``0x50`` (BIP-341); that input is rejected. If no final witness
+        is present, the annex is assumed absent.
         """
         parsed = parse_psbt(psbt)
         if not 0 <= input_index < len(parsed.inputs):
             raise ValueError("input index out of range")
         info = parsed.inputs[input_index]
+        if info.has_annex:
+            raise ValueError("the annex is not supported")
         if info.has_script_path:
             raise ValueError("Taproot script-path PSBT fields are not supported")
         if info.tap_merkle_root:
             raise ValueError("this signer only attests a Taproot key path with an empty script tree")
+        script = parsed.tx.inputs[input_index].script_pubkey
+        if _is_p2wsh_script(script):
+            raise ValueError("P2WSH is not supported")
+        if _is_p2sh_script(script):
+            if info.redeem_script is not None and _hash160(info.redeem_script) != script[2:22]:
+                raise ValueError("redeem script does not match the P2SH scriptPubKey")
+            if info.redeem_script is not None and _is_p2wpkh_script(info.redeem_script):
+                raise ValueError("P2SH-P2WPKH is not supported")
+            if info.redeem_script is not None and _is_p2wsh_script(info.redeem_script):
+                raise ValueError("P2SH-P2WSH is not supported")
+            raise ValueError("P2SH is not supported")
         if self.context is SpendContext.P2TR and info.tap_internal_key not in (None, self.internal_xonly):
             raise ValueError("PSBT taproot internal key does not match this signer")
         return self.attest_transaction(parsed.tx, input_index, hash_type=info.sighash_type, timestamp=timestamp)

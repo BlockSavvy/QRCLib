@@ -73,6 +73,10 @@ which bytes are signed. It does not change what miners accept, and it does
 not create a consensus signature. `QuantumProtectedWallet` remains the legacy
 P2PKH statement.
 
+`qrclib.exposure` does not look up an address. If a spend was not in the
+bytes you passed, the result says the history is unknown and was not checked.
+An extended key is refused rather than derived.
+
 ## Lattice envelope
 
 The CKKS path is approximate and optional. The computation agent is assumed

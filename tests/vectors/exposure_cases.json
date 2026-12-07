@@ -1,0 +1,811 @@
+{
+  "chain_unknown": "unknown, not checked",
+  "rules": [
+    {
+      "id": "R1",
+      "score": 100,
+      "title": "P2PK, key in the script",
+      "text": "Score 100. Pay-to-pubkey. The secp256k1 public key is in the scriptPubKey, so it is exposed now. This original output type has no BIP number. Spend history beyond what you pasted is unknown, not checked."
+    },
+    {
+      "id": "R2",
+      "score": 100,
+      "title": "Bare multisig, keys in the script",
+      "text": "Score 100. Bare multisig. Every listed public key is in the scriptPubKey, so those keys are exposed now. Spend history beyond what you pasted is unknown, not checked."
+    },
+    {
+      "id": "R3",
+      "score": 80,
+      "title": "P2TR tweaked output key",
+      "text": "Score 80. Pay-to-taproot (BIP-341). The scriptPubKey contains the tweaked output key. That key is enough for a key-path Schnorr spend (BIP-340). A script tree, if there is one, is not visible here. Whether this output has been spent on chain is unknown, not checked."
+    },
+    {
+      "id": "R4",
+      "score": 70,
+      "title": "Key revealed in the supplied transaction",
+      "text": "Score 70. A transaction you supplied reveals the public key, or a script that contains it, for this hash. Only that transaction was read. The rest of the chain was not checked."
+    },
+    {
+      "id": "R5",
+      "score": 40,
+      "title": "Same hash more than once in this paste",
+      "text": "Score 40. The same hash-locked script appears more than once in this paste, and no reveal was supplied. The key is not in the script. Spending any one copy would expose the others. Whether any copy was already spent or reused on chain is unknown, not checked."
+    },
+    {
+      "id": "R6",
+      "score": 20,
+      "title": "Hash only, history not checked",
+      "text": "Score 20. P2PKH, P2WPKH, P2SH, or P2WSH. The output publishes a hash, not a public key. The key stays hidden until a spend reveals it. Address reuse would make that reveal count for every copy of the hash. Whether that has already happened on chain is unknown, not checked."
+    },
+    {
+      "id": "R7",
+      "score": 0,
+      "title": "No spendable key",
+      "text": "Score 0. OP_RETURN, including OP_FALSE OP_RETURN. The output is not a spendable public key. Nothing was looked up."
+    }
+  ],
+  "cases": [
+    {
+      "name": "bip173-p2wpkh",
+      "text": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+          "kind": "p2wpkh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141.",
+            "BIP-173."
+          ],
+          "script_hex": "0014751e76e8199196d454941c45d1b3a323f1433bd6",
+          "network": "mainnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bip173-p2wpkh-upper",
+      "text": "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4",
+          "kind": "p2wpkh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141.",
+            "BIP-173."
+          ],
+          "script_hex": "0014751e76e8199196d454941c45d1b3a323f1433bd6",
+          "network": "mainnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bip173-p2wpkh-testnet",
+      "text": "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+          "kind": "p2wpkh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: testnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141.",
+            "BIP-173."
+          ],
+          "script_hex": "0014751e76e8199196d454941c45d1b3a323f1433bd6",
+          "network": "testnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bip173-p2wsh",
+      "text": "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3",
+          "kind": "p2wsh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is native pay-to-witness-script-hash (BIP-141). The witness program is SHA256 of the witness script. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141.",
+            "BIP-173."
+          ],
+          "script_hex": "00201863143c14c5166804bd19203356da136c985678cd4d27a1b8c6329604903262",
+          "network": "mainnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bip350-p2tr",
+      "text": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 80,
+      "set_rule_id": "R3",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0",
+          "kind": "p2tr",
+          "score": 80,
+          "rule_id": "R3",
+          "reason": "This is pay-to-taproot (BIP-341). The 32-byte tweaked output key is in the scriptPubKey. A key-path spend needs only this tweaked key. Whether the output has been spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-341.",
+            "BIP-350.",
+            "BIP-340."
+          ],
+          "script_hex": "512079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+          "network": "mainnet",
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bip350-v1-not-taproot",
+      "text": "bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kt5nd6y",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1pw508d6qejxtdg4y5r3zarvary0c5xw7kw508d6qejxtdg4y5r3zarvary0c5xw7kt5nd6y",
+          "kind": "witness-v1",
+          "score": null,
+          "rule_id": null,
+          "reason": "Witness version 1 with a 40-byte program. BIP-341 taproot is only the 32-byte program, so this was not scored as taproot. The program bytes were not treated as a public key. Address network: mainnet. Chain status: unknown, not checked.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141.",
+            "BIP-341 only for a 32-byte version-1 program."
+          ],
+          "script_hex": "5128751e76e8199196d454941c45d1b3a323f1433bd6751e76e8199196d454941c45d1b3a323f1433bd6",
+          "network": "mainnet",
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bip341-p2tr",
+      "text": "bc1p2wsldez5mud2yam29q22wgfh9439spgduvct83k3pm50fcxa5dps59h4z5",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 80,
+      "set_rule_id": "R3",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1p2wsldez5mud2yam29q22wgfh9439spgduvct83k3pm50fcxa5dps59h4z5",
+          "kind": "p2tr",
+          "score": 80,
+          "rule_id": "R3",
+          "reason": "This is pay-to-taproot (BIP-341). The 32-byte tweaked output key is in the scriptPubKey. A key-path spend needs only this tweaked key. Whether the output has been spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-341.",
+            "BIP-350.",
+            "BIP-340."
+          ],
+          "script_hex": "512053a1f6e454df1aa2776a2814a721372d6258050de330b3c6d10ee8f4e0dda343",
+          "network": "mainnet",
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "p2pkh-base58",
+      "text": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+          "kind": "p2pkh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is pay-to-pubkey-hash. The output commits to HASH160 of the public key. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "Base58Check version 0x00.",
+            "Bitcoin script: OP_DUP OP_HASH160 <20> OP_EQUALVERIFY OP_CHECKSIG."
+          ],
+          "script_hex": "76a914751e76e8199196d454941c45d1b3a323f1433bd688ac",
+          "network": "mainnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "p2sh-base58",
+      "text": "3CNHUhP3uyB9EUtRLsmvFUmvGdjGdkTxJw",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "3CNHUhP3uyB9EUtRLsmvFUmvGdjGdkTxJw",
+          "kind": "p2sh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is pay-to-script-hash (BIP-16). The redeem script is not in the output. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "Base58Check version 0x05.",
+            "BIP-16."
+          ],
+          "script_hex": "a914751e76e8199196d454941c45d1b3a323f1433bd687",
+          "network": "mainnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "p2pk-script",
+      "text": "21025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee6357ac",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 100,
+      "set_rule_id": "R1",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "21025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee6357ac",
+          "kind": "p2pk",
+          "score": 100,
+          "rule_id": "R1",
+          "reason": "This is pay-to-pubkey. The compressed secp256k1 public key is in the scriptPubKey. The key is exposed now. Whether the output has been spent on chain is unknown, not checked. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "Bitcoin script: PUSH <pubkey> OP_CHECKSIG. The key is not hashed. No BIP number."
+          ],
+          "script_hex": "21025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee6357ac",
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bare-multisig",
+      "text": "5121025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee6357210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179852ae",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 100,
+      "set_rule_id": "R2",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "5121025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee6357210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179852ae",
+          "kind": "bare-multisig",
+          "score": 100,
+          "rule_id": "R2",
+          "reason": "This is bare 1-of-2 multisig. All 2 public keys are in the scriptPubKey. Those keys are exposed now. Whether the output has been spent on chain is unknown, not checked. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "Bitcoin script: OP_m <pubkeys> OP_n OP_CHECKMULTISIG. The keys are not hashed."
+          ],
+          "script_hex": "5121025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee6357210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179852ae",
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "op-return",
+      "text": "6a",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 0,
+      "set_rule_id": "R7",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "6a",
+          "kind": "op_return",
+          "score": 0,
+          "rule_id": "R7",
+          "reason": "This script begins with OP_RETURN, so it is not a spendable public key. Score 0. OP_RETURN, including OP_FALSE OP_RETURN. The output is not a spendable public key. Nothing was looked up. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "not applicable",
+          "citations": [
+            "OP_RETURN aborts evaluation. This is consensus, not a BIP."
+          ],
+          "script_hex": "6a",
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "unknown-script",
+      "text": "01020304",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "01020304",
+          "kind": "unknown",
+          "score": null,
+          "rule_id": null,
+          "reason": "This hex is not a script type this tool recognizes. No score was assigned. It was not treated as safe. No network. A scriptPubKey does not carry bc or tb. Chain status: unknown, not checked.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "No matching standard script."
+          ],
+          "script_hex": "01020304",
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bad-checksum",
+      "text": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5",
+          "kind": "refused",
+          "score": null,
+          "rule_id": null,
+          "reason": "address checksum does not match. Chain status: unknown, not checked.",
+          "chain_status": "unknown, not checked",
+          "citations": [],
+          "script_hex": null,
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "bech32-instead-of-bech32m",
+      "text": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd",
+          "kind": "refused",
+          "score": null,
+          "rule_id": null,
+          "reason": "a version 1 or higher address must use bech32m, not bech32. Chain status: unknown, not checked.",
+          "chain_status": "unknown, not checked",
+          "citations": [],
+          "script_hex": null,
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "xpub-refused",
+      "text": "xpub6CUGRUonZSQ4TWtTMmzXdrXDtypWKiKrhko4egpiMZbpiaQL2jkwSB1icqYh2",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "Line 1",
+          "kind": "refused",
+          "score": null,
+          "rule_id": null,
+          "reason": "An extended public or private key was on this line. It was not derived, not looked up, and not displayed. Paste addresses or scriptPubKeys. Chain status: unknown, not checked.",
+          "chain_status": "unknown, not checked",
+          "citations": [],
+          "script_hex": null,
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "wif-refused",
+      "text": "KwFfpDsaF7yxCELuyrH9gP5XL7TAt5b9HPWC1xCQbmrxvhJgMQHb",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "Line 1",
+          "kind": "refused",
+          "score": null,
+          "rule_id": null,
+          "reason": "A WIF private key was on this line. It was not accepted and it is not displayed. Chain status: unknown, not checked.",
+          "chain_status": "unknown, not checked",
+          "citations": [],
+          "script_hex": null,
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "hex32-hidden",
+      "text": "1111111111111111111111111111111111111111111111111111111111111111",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "Line 1",
+          "kind": "refused",
+          "score": null,
+          "rule_id": null,
+          "reason": "This line is 32 bytes of hex. That can be a private key or a txid. It was not used as a key, it was not looked up, and it is not displayed. Chain status: unknown, not checked.",
+          "chain_status": "unknown, not checked",
+          "citations": [],
+          "script_hex": null,
+          "network": null,
+          "reuse_count": 0,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "labeled-output",
+      "text": "1111111111111111111111111111111111111111111111111111111111111111:0 50000 00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "kind": "p2wpkh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. The pasted value is 50000 sats. That label was not looked up. The pasted outpoint is 1111111111111111111111111111111111111111111111111111111111111111:0. That label was not looked up. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141."
+          ],
+          "script_hex": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "network": null,
+          "reuse_count": 1,
+          "value_sats": 50000,
+          "outpoint": "1111111111111111111111111111111111111111111111111111111111111111:0"
+        }
+      ]
+    },
+    {
+      "name": "reuse-two",
+      "text": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1\n00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 40,
+      "set_rule_id": "R5",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "kind": "p2wpkh",
+          "score": 40,
+          "rule_id": "R5",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. This same hash appears 2 times in what you pasted. The public key is still not in the script. Spending any one copy would expose the others. Whether any copy was already spent on chain is unknown, not checked. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141."
+          ],
+          "script_hex": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "network": null,
+          "reuse_count": 2,
+          "value_sats": null,
+          "outpoint": null
+        },
+        {
+          "source": "line",
+          "index": 2,
+          "label": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "kind": "p2wpkh",
+          "score": 40,
+          "rule_id": "R5",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. This same hash appears 2 times in what you pasted. The public key is still not in the script. Spending any one copy would expose the others. Whether any copy was already spent on chain is unknown, not checked. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141."
+          ],
+          "script_hex": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "network": null,
+          "reuse_count": 2,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "reveal-p2wpkh",
+      "text": "",
+      "raw_tx_hex": "0200000000010111111111111111111111111111111111111111111111111111111111111111110000000000ffffffff0150c30000000000001600141d0f172a0ecb48aee1be1f2687d2963ae33f71a10247301111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111121025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee635700000000",
+      "ignore_reveals": false,
+      "set_score": 70,
+      "set_rule_id": "R4",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "tx-output",
+          "index": 0,
+          "label": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "kind": "p2wpkh",
+          "score": 70,
+          "rule_id": "R4",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. The transaction you supplied reveals the key material for this hash. Only that transaction was read. The rest of the chain was not checked. The value in the supplied transaction is 50000 sats. The chain was not asked to confirm it.",
+          "chain_status": "revealed in the supplied transaction",
+          "citations": [
+            "BIP-141."
+          ],
+          "script_hex": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "network": null,
+          "reuse_count": 1,
+          "value_sats": 50000,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "reveal-ignored",
+      "text": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1\n00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+      "raw_tx_hex": "0200000000010111111111111111111111111111111111111111111111111111111111111111110000000000ffffffff0150c30000000000001600141d0f172a0ecb48aee1be1f2687d2963ae33f71a10247301111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111121025476c2e83188368da1ff3e292e7acafcdb3566bb0ad253f62fc70f07aeee635700000000",
+      "ignore_reveals": true,
+      "set_score": 40,
+      "set_rule_id": "R5",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "kind": "p2wpkh",
+          "score": 40,
+          "rule_id": "R5",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. This same hash appears 3 times in what you pasted. The public key is still not in the script. Spending any one copy would expose the others. Whether any copy was already spent on chain is unknown, not checked. ScriptSigs and witnesses from the supplied transaction were ignored in this check. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141."
+          ],
+          "script_hex": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "network": null,
+          "reuse_count": 3,
+          "value_sats": null,
+          "outpoint": null
+        },
+        {
+          "source": "line",
+          "index": 2,
+          "label": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "kind": "p2wpkh",
+          "score": 40,
+          "rule_id": "R5",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. This same hash appears 3 times in what you pasted. The public key is still not in the script. Spending any one copy would expose the others. Whether any copy was already spent on chain is unknown, not checked. ScriptSigs and witnesses from the supplied transaction were ignored in this check. No network. A scriptPubKey does not carry bc or tb.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141."
+          ],
+          "script_hex": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "network": null,
+          "reuse_count": 3,
+          "value_sats": null,
+          "outpoint": null
+        },
+        {
+          "source": "tx-output",
+          "index": 0,
+          "label": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "kind": "p2wpkh",
+          "score": 40,
+          "rule_id": "R5",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. This same hash appears 3 times in what you pasted. The public key is still not in the script. Spending any one copy would expose the others. Whether any copy was already spent on chain is unknown, not checked. ScriptSigs and witnesses from the supplied transaction were ignored in this check. The value in the supplied transaction is 50000 sats. The chain was not asked to confirm it.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141."
+          ],
+          "script_hex": "00141d0f172a0ecb48aee1be1f2687d2963ae33f71a1",
+          "network": null,
+          "reuse_count": 3,
+          "value_sats": 50000,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "mainnet-and-testnet-not-reuse",
+      "text": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4\ntb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": 20,
+      "set_rule_id": "R6",
+      "tx_error": null,
+      "items": [
+        {
+          "source": "line",
+          "index": 1,
+          "label": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+          "kind": "p2wpkh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: mainnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141.",
+            "BIP-173."
+          ],
+          "script_hex": "0014751e76e8199196d454941c45d1b3a323f1433bd6",
+          "network": "mainnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        },
+        {
+          "source": "line",
+          "index": 2,
+          "label": "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx",
+          "kind": "p2wpkh",
+          "score": 20,
+          "rule_id": "R6",
+          "reason": "This is native pay-to-witness-pubkey-hash (BIP-141). The witness program is HASH160 of the compressed key. The public key is not in this script. Whether this hash was reused or already spent on chain is unknown, not checked. Address network: testnet.",
+          "chain_status": "unknown, not checked",
+          "citations": [
+            "BIP-141.",
+            "BIP-173."
+          ],
+          "script_hex": "0014751e76e8199196d454941c45d1b3a323f1433bd6",
+          "network": "testnet",
+          "reuse_count": 1,
+          "value_sats": null,
+          "outpoint": null
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "raw_tx_hex": null,
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": null,
+      "items": []
+    },
+    {
+      "name": "tx-garbage",
+      "text": "",
+      "raw_tx_hex": "zzzz",
+      "ignore_reveals": false,
+      "set_score": null,
+      "set_rule_id": null,
+      "tx_error": "The transaction hex is not even-length hex, so no output from it was classified and no witness was read.",
+      "items": []
+    }
+  ]
+}
