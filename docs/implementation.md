@@ -45,3 +45,18 @@ scale `2^30`. Addition and plaintext multiplication only, so no Galois keys
 and no relinearization keys. That is why the public context stays under a
 megabyte instead of tens of megabytes. It is also why the only filters on
 offer are plaintext masks the agent already knows.
+
+## Bitcoin statements
+
+`QuantumProtectedWallet` signs `QRCL-BTC-ATTEST-v1` over a display-order txid,
+a compressed secp256k1 key, the hybrid public key, and a timestamp. That
+layout is unchanged.
+
+`PQAttestationSigner` signs `QRCL-BTC-ATTEST-v2`. The fields are a context
+byte (`1` P2WPKH, `2` P2TR), a digest kind (`1` txid, `2` BIP-143, `3`
+BIP-341), the 32-byte digest, the scriptPubKey, the same 33-byte compressed
+key, the hybrid public key, and the timestamp. The hybrid signature wrapped
+around that message is still ML-DSA-65 concatenated with Ed25519. P2WPKH and
+P2TR scripts and sighashes follow BIP-141, BIP-143, BIP-340, BIP-341, and
+BIP-174. PSBT version 2, script-path Taproot, and BIP-143 hash types other
+than `SIGHASH_ALL` are refused.

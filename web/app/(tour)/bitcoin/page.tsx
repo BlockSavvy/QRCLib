@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Action, Note, Panel, Python, Reading, Steps } from "@/components/ui";
 import { attest, equalBytes, generateWallet, toHex, type BtcWallet } from "@/lib/pq";
@@ -49,7 +50,11 @@ export default function Bitcoin() {
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Bitcoin miners still require a secp256k1 signature to spend coins. This page makes a normal
           P2PKH address, then a hybrid signature over the transaction id. Only a hash of that attestation
-          is small enough for an OP_RETURN output.
+          is small enough for an OP_RETURN output. The{" "}
+          <Link href="/workbench" className="text-brass-2">
+            Bitcoin Workbench
+          </Link>{" "}
+          is the same idea for a P2WPKH or P2TR script. This page stays on the legacy address.
         </p>
       </div>
       <Panel title="Protect one transaction id">

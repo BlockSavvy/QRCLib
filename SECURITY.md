@@ -67,6 +67,12 @@ commitment does. A quantum adversary who sees a secp256k1 public key can still
 produce a signature miners will accept. The attestation is a policy tool for
 heirs, exchanges, and cosigners, not a consensus rule. See the module docstring.
 
+`PQAttestationSigner` can name a P2WPKH or key-path P2TR output and can commit
+to a BIP-143 or BIP-341 sighash, or to the display-order txid. That changes
+which bytes are signed. It does not change what miners accept, and it does
+not create a consensus signature. `QuantumProtectedWallet` remains the legacy
+P2PKH statement.
+
 ## Lattice envelope
 
 The CKKS path is approximate and optional. The computation agent is assumed

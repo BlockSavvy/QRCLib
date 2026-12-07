@@ -86,15 +86,29 @@ The agent holding only `(env, sender_public)` cannot open the values.
 
 ## Bitcoin attestation
 
+New code should use `PQAttestationSigner`. It derives a mainnet P2WPKH or
+key-path P2TR script, then hybrid-signs a v2 statement over a txid or a
+standard sighash. The hybrid signature layout is unchanged. The v2 message is
+new, and it is not a new signature algorithm.
+
 ```python
-from qrclib.bitcoin import QuantumProtectedWallet
-wallet = QuantumProtectedWallet.generate()
-att = wallet.protect_transaction("ab" * 32)
+from qrclib.bitcoin import PQAttestationSigner, SpendContext
+signer = PQAttestationSigner.generate(SpendContext.P2WPKH)
+att = signer.attest_txid("ab" * 32)
 assert att.verify()
 script = att.op_return_script()   # 34 bytes: OP_RETURN PUSH32 commitment
+
+# BIP-143 SIGHASH_ALL, or BIP-341 key path from a version-0 PSBT.
+# att = signer.attest_transaction(tx, 0)
+# att = signer.attest_psbt(psbt_bytes, 0)
 ```
 
-See `SECURITY.md`. This is not a consensus change.
+`QuantumProtectedWallet` still signs the v1 P2PKH statement. Constructing it
+raises `DeprecationWarning`. Those statement bytes are unchanged.
+
+P2WPKH sighashes other than `SIGHASH_ALL`, Taproot script paths, the annex,
+and PSBT version 2 are refused. A txid commitment does not prove spend
+control. See `SECURITY.md`. This is not a consensus change.
 
 ## Names that moved
 
