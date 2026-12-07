@@ -107,8 +107,12 @@ script = att.op_return_script()   # 34 bytes: OP_RETURN PUSH32 commitment
 raises `DeprecationWarning`. Those statement bytes are unchanged.
 
 P2WPKH sighashes other than `SIGHASH_ALL`, Taproot script paths, the annex,
-and PSBT version 2 are refused. A txid commitment does not prove spend
-control. See `SECURITY.md`. This is not a consensus change.
+P2SH, P2SH-P2WPKH, P2WSH, and PSBT version 2 are refused. A txid commitment
+does not prove spend control. See `SECURITY.md`. This is not a consensus change.
+
+`qrclib.exposure.classify_outputs` labels addresses and scriptPubKeys you
+already have. It does not read the chain. A hash-only output is reported as
+`unknown, not checked` unless the transaction you passed reveals the key.
 
 ## Names that moved
 

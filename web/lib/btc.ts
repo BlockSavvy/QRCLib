@@ -11,6 +11,9 @@ const V2 = utf8("QRCL-BTC-ATTEST-v2\n");
 
 export type SpendContextName = "p2wpkh" | "p2tr";
 
+/** v2 statement kind. 1 txid, 2 BIP-143, 3 BIP-341. The byte is part of the statement. */
+export type DigestKind = 1 | 2 | 3;
+
 export type BtcSigner = {
   context: SpendContextName;
   publicKey: Uint8Array;
@@ -92,6 +95,61 @@ export function encodeSegwitAddress(hrp: string, version: number, program: Uint8
   return hrp + "1" + combined.map((value) => CHARSET[value]).join("");
 }
 
+function convertBitsStrict(data: number[]): Uint8Array | null {
+  let acc = 0;
+  let bits = 0;
+  const out: number[] = [];
+  const maxv = 255;
+  const maxAcc = (1 << (5 + 8 - 1)) - 1;
+  for (const value of data) {
+    if (value < 0 || value >> 5) return null;
+    acc = ((acc << 5) | value) & maxAcc;
+    bits += 5;
+    while (bits >= 8) {
+      bits -= 8;
+      out.push((acc >> bits) & maxv);
+    }
+  }
+  if (bits >= 5 || ((acc << (8 - bits)) & maxv)) return null;
+  return Uint8Array.from(out);
+}
+
+/** BIP-173 for witness v0, BIP-350 for witness v1 and above. */
+export function decodeSegwitAddress(address: string): { hrp: string; version: number; program: Uint8Array } {
+  if (!address) throw new Error("address must be a string");
+  if ([...address].some((char) => char.charCodeAt(0) < 33 || char.charCodeAt(0) > 126)) {
+    throw new Error("address has a non-printable character");
+  }
+  if (address.toLowerCase() !== address && address.toUpperCase() !== address) {
+    throw new Error("address mixes upper and lower case");
+  }
+  const text = address.toLowerCase();
+  if (text.length > 90) throw new Error("address is longer than 90 characters");
+  const splitAt = text.lastIndexOf("1");
+  if (splitAt < 1 || splitAt + 7 > text.length) throw new Error("address is missing a separator or a checksum");
+  const hrp = text.slice(0, splitAt);
+  const data: number[] = [];
+  for (const char of text.slice(splitAt + 1)) {
+    const value = CHARSET.indexOf(char);
+    if (value < 0) throw new Error("address has a character outside the bech32 set");
+    data.push(value);
+  }
+  const polymodValue = polymod(hrpExpand(hrp).concat(data));
+  const spec = polymodValue === BECH32_CONST ? "bech32" : polymodValue === BECH32M_CONST ? "bech32m" : "";
+  if (!spec) throw new Error("address checksum does not match");
+  const version = data[0];
+  if (version > 16) throw new Error("witness version must be 0 through 16");
+  const program = convertBitsStrict(data.slice(1, -6));
+  if (!program) throw new Error("witness program padding is invalid");
+  if (program.length < 2 || program.length > 40) throw new Error("witness program must be 2 to 40 bytes");
+  if (version === 0 && program.length !== 20 && program.length !== 32) {
+    throw new Error("a version 0 witness program must be 20 or 32 bytes");
+  }
+  if (version === 0 && spec !== "bech32") throw new Error("a version 0 address must use bech32, not bech32m");
+  if (version > 0 && spec !== "bech32m") throw new Error("a version 1 or higher address must use bech32m, not bech32");
+  return { hrp, version, program };
+}
+
 function hash160(data: Uint8Array): Uint8Array {
   return ripemd160(sha256(data));
 }
@@ -163,19 +221,21 @@ export function signerFromSecret(secret: Uint8Array, context: SpendContextName, 
 }
 
 /**
- * v2 txid statement. Field order matches qrclib.bitcoin.ContextAttestation:
- * domain, context, kind, 32-byte display-order txid, script, compressed
- * pubkey, hybrid public key, timestamp. Kind 1 is a txid. This file does not
- * compute BIP-143 or BIP-341 sighashes.
+ * v2 statement. Field order matches qrclib.bitcoin.ContextAttestation:
+ * domain, context, kind, 32-byte digest, script, compressed pubkey, hybrid
+ * public key, timestamp. Kind 1 is a display-order txid, 2 is BIP-143, 3 is
+ * BIP-341. This does not change the hybrid signature wrapped around it.
  */
-export function txidMessage(signer: BtcSigner, txidHex: string, timestamp: string): Uint8Array {
-  if (!/^[0-9a-fA-F]{64}$/.test(txidHex)) throw new Error("txid must be 64 hex characters");
+export function attestationMessage(signer: BtcSigner, kind: DigestKind, digest: Uint8Array, timestamp: string): Uint8Array {
+  const allowed: DigestKind[] = signer.context === "p2wpkh" ? [1, 2] : [1, 3];
+  if (!allowed.includes(kind)) throw new Error("this digest kind does not belong to this output context");
+  if (digest.length !== 32) throw new Error("digest must be 32 bytes");
+  if (signer.script.length > 255) throw new Error("scriptPubKey is too long to length-prefix");
   const stamp = utf8(timestamp);
   if (stamp.length > 80) throw new Error("timestamp is too long");
-  const digest = Uint8Array.from(txidHex.match(/../g)!.map((byte) => parseInt(byte, 16)));
   return concat(
     V2,
-    Uint8Array.of(signer.context === "p2wpkh" ? 1 : 2, 1),
+    Uint8Array.of(signer.context === "p2wpkh" ? 1 : 2, kind),
     digest,
     Uint8Array.of(signer.script.length),
     signer.script,
@@ -184,6 +244,19 @@ export function txidMessage(signer: BtcSigner, txidHex: string, timestamp: strin
     Uint8Array.of(stamp.length),
     stamp,
   );
+}
+
+export function txidMessage(signer: BtcSigner, txidHex: string, timestamp: string): Uint8Array {
+  if (!/^[0-9a-fA-F]{64}$/.test(txidHex)) throw new Error("txid must be 64 hex characters");
+  const digest = Uint8Array.from(txidHex.match(/../g)!.map((byte) => parseInt(byte, 16)));
+  return attestationMessage(signer, 1, digest, timestamp);
+}
+
+export function attestDigest(signer: BtcSigner, kind: DigestKind, digest: Uint8Array, timestamp: string): TxidAttestation {
+  const message = attestationMessage(signer, kind, digest, timestamp);
+  const signature = hybridSign(signer.signing, message);
+  const commitment = sha256(concat(message, signature));
+  return { message, signature, commitment, script: concat(Uint8Array.of(0x6a, 0x20), commitment) };
 }
 
 export function attestTxid(signer: BtcSigner, txidHex: string, timestamp: string): TxidAttestation {
