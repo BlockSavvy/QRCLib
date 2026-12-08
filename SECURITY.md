@@ -89,7 +89,7 @@ fixed (`n = 8192`, moduli `[50, 30, 50]`, scale `2^30`) and are not a general
 FHE product. Do not put more than 16 values in, and do not feed it secrets you
 cannot tolerate being approximate.
 
-The long-term X-Wing mailbox is not forward secret.
+The long-term X-Wing mailbox is not forward secret. Mailbox version `QRM2` puts a message type in the signed prefix and uses a separate signature context for an offer and a packet. Unversioned mailbox bytes are rejected.
 
 ## Reporting
 

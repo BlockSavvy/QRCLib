@@ -69,6 +69,8 @@ bob.accept(offer, alice.signing.public_key)
 assert bob.decrypt(alice.encrypt(b"hi")) == b"hi"
 ```
 
+The mailbox frame is `QRM2`: magic, a type byte (`1` offer, `2` packet), a 4-byte payload length, the payload, and a hybrid signature over that prefix. The offer signature context is `qrclib-mailbox-offer-v2`. The packet context is `qrclib-mailbox-packet-v2`. Session HKDF info stays `qrclib-session-v1`, and the packet AEAD associated data stays `qrclib-msg-v1`. Bytes without the `QRM2` magic raise `VerificationFailed: unsupported mailbox version`.
+
 ## CKKS envelope
 
 ```python

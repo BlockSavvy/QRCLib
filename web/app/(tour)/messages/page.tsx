@@ -3,20 +3,18 @@
 import { useEffect, useState } from "react";
 import { Action, Note, Panel, Python, Reading, Steps } from "@/components/ui";
 import {
-  concat,
-  decryptMessage,
-  encryptMessage,
   equalBytes,
   generateHybridSign,
   generateXwing,
-  hybridSign,
-  hybridVerify,
+  mailboxOffer,
+  mailboxPacket,
+  MAILBOX_HEADER_LEN,
+  MAILBOX_NONCE_LEN,
+  openMailboxOffer,
+  openMailboxPacket,
   sessionKey,
   toHex,
   utf8,
-  xwingDecapsulate,
-  xwingEncapsulate,
-  SIZES,
   type HybridSignKeys,
 } from "@/lib/pq";
 
@@ -24,19 +22,21 @@ type Party = { name: string; sign: HybridSignKeys; key: Uint8Array; peerPublic: 
 type Row = { id: number; from: string; text: string; wire: string; ok: boolean };
 
 function openPacket(receiver: Party, wire: Uint8Array): { ok: true; text: string } | { ok: false; reason: string } {
-  if (wire.length < SIZES.hybridSig + 12 + 16) {
-    return { ok: false, reason: "The packet is too short to be a message." };
-  }
-  const body = wire.subarray(0, wire.length - SIZES.hybridSig);
-  const signature = wire.subarray(wire.length - SIZES.hybridSig);
-  if (!hybridVerify(receiver.peerPublic, body, signature)) {
-    return { ok: false, reason: "The receiver rejected the signature, so the ciphertext was not opened." };
-  }
   try {
-    const opened = decryptMessage(receiver.key, body.subarray(0, 12), body.subarray(12));
+    const opened = openMailboxPacket(receiver.peerPublic, receiver.key, wire);
     return { ok: true, text: new TextDecoder().decode(opened) };
-  } catch {
-    return { ok: false, reason: "The signature passed, but AES-GCM rejected the ciphertext." };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "message signature rejected") {
+      return { ok: false, reason: "The receiver rejected the signature, so the ciphertext was not opened." };
+    }
+    if (message === "message decryption failed") {
+      return { ok: false, reason: "The signature passed, but AES-GCM rejected the ciphertext." };
+    }
+    if (message === "unsupported mailbox version" || message === "truncated message") {
+      return { ok: false, reason: "The packet is too short to be a message." };
+    }
+    return { ok: false, reason: "The packet was rejected." };
   }
 }
 
@@ -53,10 +53,13 @@ export default function Messages() {
     const bKem = generateXwing();
     const aSign = generateHybridSign();
     const bSign = generateHybridSign();
-    const offer = xwingEncapsulate(bKem.publicKey);
-    const offerSig = hybridSign(aSign, offer.ciphertext);
-    if (!hybridVerify(aSign.publicKey, offer.ciphertext, offerSig)) return;
-    const bobShared = xwingDecapsulate(bKem.secretKey, offer.ciphertext);
+    const offer = mailboxOffer(aSign, bKem.publicKey);
+    let bobShared: Uint8Array;
+    try {
+      bobShared = openMailboxOffer(offer.wire, aSign.publicKey, bKem.secretKey);
+    } catch {
+      return;
+    }
     if (!equalBytes(bobShared, offer.shared)) return;
     const key = sessionKey(offer.shared);
     setAlice({ name: "Alice", sign: aSign, key, peerPublic: bSign.publicKey });
@@ -67,10 +70,7 @@ export default function Messages() {
     const from = next === "alice" ? alice : bob;
     const to = next === "alice" ? bob : alice;
     if (!from || !to || !draft.trim()) return;
-    const packed = encryptMessage(from.key, utf8(draft.trim()));
-    const body = concat(packed.nonce, packed.body);
-    const signature = hybridSign(from.sign, body);
-    const wire = concat(body, signature);
+    const wire = mailboxPacket(from.sign, from.key, utf8(draft.trim()));
     const opened = openPacket(to, wire);
     if (!opened.ok) {
       setNotice(opened.reason);
@@ -89,7 +89,7 @@ export default function Messages() {
   function corrupt() {
     if (!last || !alice || !bob) return;
     const damaged = new Uint8Array(last.wire);
-    damaged[12] ^= 1;
+    damaged[MAILBOX_HEADER_LEN + MAILBOX_NONCE_LEN] ^= 1;
     const receiver = last.to === "bob" ? bob : alice;
     const opened = openPacket(receiver, damaged);
     setNotice(opened.ok ? "The damaged packet was accepted. That should not happen." : opened.reason);
@@ -111,19 +111,20 @@ export default function Messages() {
         <h1 className="text-2xl font-medium">Encrypt, then prove who sent it.</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Alice encapsulates to Bob’s long-term X-Wing key. Both sides turn that shared secret into an
-          AES-256-GCM key. Every packet is hybrid-signed, and the receiver checks the signature before decrypting.
+          AES-256-GCM key. The offer and each packet name their type inside the hybrid signature, and the
+          receiver checks that signature before decrypting.
         </p>
       </div>
       <Panel title={alice && bob ? "Session is up" : "Bringing the session up"}>
         <Steps
           items={[
             {
-              title: "The offer is a single X-Wing encapsulation.",
-              body: "It is signed so Bob knows it came from Alice. Both sides then run HKDF to get the session key. You only see the first eight bytes of that key.",
+              title: "The offer is a versioned X-Wing encapsulation.",
+              body: "A type byte says this is an offer, and the hybrid signature covers that byte. Both sides then run HKDF to get the session key. You only see the first eight bytes of that key.",
             },
             {
-              title: "A message is a nonce, a ciphertext, and a signature.",
-              body: "The other party verifies with the sender’s public key. Only then does AES-GCM open it. Changing the text in flight fails that check.",
+              title: "A packet is a typed frame around a nonce and a ciphertext.",
+              body: "The other party checks the type and the signature with the sender’s public key. Only then does AES-GCM open it. Changing the text in flight fails that check.",
             },
             {
               title: "This is not forward secret.",
