@@ -6,7 +6,8 @@
  * crypto.getRandomValues. Hashes use @noble/hashes. Signatures and key
  * agreement use @noble/post-quantum and @noble/curves. The workbench
  * classifier and PSBT parser read only what was pasted. Tool 02 reads a
- * JSON file shipped with the page and does not fetch it.
+ * JSON file shipped with the page and does not fetch it. Tool 04 reads a
+ * paste and a file the user loads from disk. It does not fetch that file.
  *
  * /envelope is excluded. That page describes CKKS and does not run it.
  * Loading the HTML document is a network request. This list is only the

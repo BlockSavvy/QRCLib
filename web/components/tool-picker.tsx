@@ -16,6 +16,11 @@ const tools = [
     title: "Attestation",
     status: "Txid and PSBT v0, in this browser",
   },
+  {
+    id: "04",
+    title: "Hygiene view",
+    status: "Watch-only. File or paste. No lookup.",
+  },
 ] as const;
 
 export type ToolId = (typeof tools)[number]["id"];
@@ -26,6 +31,9 @@ export function toolCopy(id: ToolId): string {
   }
   if (id === "02") {
     return "Shows published day bounds from one research export. Four shares. Assumes BIP-360 activation. Queueing and fees are out of scope.";
+  }
+  if (id === "04") {
+    return "Load addresses, scriptPubKeys, a Bitcoin Core listunspent file, or the documented CSV. Rules are Tool 01's. Nothing is looked up. This view does not build a transaction.";
   }
   return "Signs a txid, or the BIP-143 or BIP-341 sighash of a version-0 PSBT, and shows the 34-byte OP_RETURN. The PSBT is not modified. No consensus signature is created.";
 }

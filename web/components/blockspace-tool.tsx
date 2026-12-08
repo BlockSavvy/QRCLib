@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { formatHygieneContext } from "@/lib/hygiene";
 import { BoundsChart } from "@/components/bounds-chart";
 import { Studio } from "@/components/studio";
 import { ToolPicker, toolCopy, type ToolId } from "@/components/tool-picker";
@@ -218,6 +219,11 @@ export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: To
   const [probe, setProbe] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [stamp, setStamp] = useState("");
+  const [hygieneNote, setHygieneNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHygieneNote(formatHygieneContext(window.location.search));
+  }, []);
 
   const head = headline(target, share);
   const names = boundNames();
@@ -337,6 +343,12 @@ export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: To
         }
         output={
           <div className="space-y-4" id="blockspace-bounds">
+            {hygieneNote ? (
+              <div data-testid="hygiene-context" className="border border-line bg-ink px-3 py-3">
+                <p className="font-mono text-[11px] tracking-wide text-brass">FROM THE HYGIENE VIEW</p>
+                <p className="mt-2 text-sm leading-relaxed text-paper">{hygieneNote}</p>
+              </div>
+            ) : null}
             <div>
               <p className="font-mono text-[11px] tracking-wide text-brass">
                 TOOL 02 · {record.runId}
