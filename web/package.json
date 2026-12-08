@@ -8,13 +8,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:vectors": "node --import tsx --test lib/vectors.test.ts lib/blockspace.test.ts lib/hygiene.test.ts"
+    "test:vectors": "node --import tsx --test lib/vectors.test.ts lib/blockspace.test.ts lib/hygiene.test.ts lib/unsigned-plan.test.ts"
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
     "@noble/post-quantum": "^0.7.1",
+    "@scure/btc-signer": "^2.4.1",
     "next": "15.5.27",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

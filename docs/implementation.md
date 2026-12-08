@@ -61,4 +61,4 @@ P2TR scripts and sighashes follow BIP-141, BIP-143, BIP-340, BIP-341, and
 BIP-174. PSBT version 2, script-path Taproot, and BIP-143 hash types other
 than `SIGHASH_ALL` are refused. `qrclib.exposure` repeats those script
 recognizers for a score the workbench shows in full. It does not query a node.
-The workbench hygiene view reuses those labels on a paste or a local file. It does not build a transaction.
+The workbench hygiene view reuses those labels on a paste or a local file. In the browser it can write an unsigned BIP-174 version-0 PSBT for coins whose value and script are known. You sign that PSBT elsewhere. The page does not sign, broadcast, or read the chain. The Python library does not build this PSBT.

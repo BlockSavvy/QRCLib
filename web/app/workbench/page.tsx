@@ -36,8 +36,8 @@ export default function WorkbenchPage() {
           is not, until a spend you actually supplied reveals it. Tool 02 shows day bounds from one research export for a
           move of S_struct into P2MR, or into one PQB vault per UTXO. Tool 03 signs a hybrid statement about a txid or a
           version-0 PSBT sighash and shows the 34-byte OP_RETURN. Tool 04 is a watch-only hygiene view of coins you paste
-          or load from a file on this computer. It holds no key and it does not build a transaction. None of these tools
-          makes the coins quantum-safe.
+          or load from a file on this computer. It can write an unsigned PSBT. You sign that PSBT in your own wallet. It
+          holds no key and it does not broadcast. None of these tools makes the coins quantum-safe.
         </p>
       </header>
       {tool === "01" ? <ExposureTool tool={tool} onTool={onTool} /> : null}
