@@ -2,7 +2,8 @@
  * Watch-only hygiene view (Workbench Tool 04).
  *
  * Classification is Tool 01's `classifyOutputs`. This file does not score
- * scripts on its own, does not derive keys, and does not build a transaction.
+ * scripts on its own and does not derive keys. Unsigned PSBT export lives in
+ * unsigned-plan.ts. This file does not serialize a transaction.
  * A file is parsed only from text the caller already has. Nothing is fetched.
  */
 import { CHAIN_UNKNOWN, EXPOSURE_RULES, classifyOutputs, type ExposureItem } from "./exposure";
@@ -43,13 +44,14 @@ const TX_ORIGIN = "from the transaction you supplied";
 const UNSPENT_FILE = "stated unspent in the exported file; not verified by this page";
 
 const P2MR_LABEL = "BIP-360 is a Draft; assumes BIP-360 activation [HYP]";
-const P2TR_TEXT = "Moving to P2TR is not a hygiene improvement, because the key is in the output (Tool 01 rule R3).";
+const P2TR_TEXT =
+  "Moving to P2TR is not a hygiene improvement, because the key is in the output (Tool 01 rule R3). The hygiene gain comes from moving coins off a reused or exposed-pubkey address to a fresh address that has not been used, not from the output type.";
 
 export const BASE_ASSUMPTIONS: Assumption[] = [
   {
     id: "watch-only",
     label: "Watch-only",
-    text: "This page holds no private key, derives no key, signs nothing, and broadcasts nothing. It does not build a PSBT or a transaction. Unsigned PSBT export is a later version.",
+    text: "This page holds no private key, derives no key, signs nothing, and broadcasts nothing. It can write an unsigned BIP-174 version-0 PSBT from the coins on this page. You sign that PSBT in your own wallet.",
   },
   {
     id: "no-network",
@@ -94,7 +96,7 @@ export const BASE_ASSUMPTIONS: Assumption[] = [
   {
     id: "short",
     label: "Short exposure",
-    text: "A fresh, unused hash-locked address (P2WPKH, P2PKH, P2SH, or P2WSH) avoids long exposure until that address is spent. Spending it reveals the key while the transaction waits to be mined. This view does not build that spend.",
+    text: "A fresh, unused hash-locked address (P2WPKH, P2PKH, P2SH, or P2WSH) avoids long exposure until that address is spent. Spending it reveals the key while the transaction waits to be mined. The unsigned PSBT is that spend. This page does not sign it and does not broadcast it.",
   },
   {
     id: "reuse-limit",
@@ -114,10 +116,10 @@ export const BASE_ASSUMPTIONS: Assumption[] = [
 ];
 
 const GUIDANCE: Record<string, string> = {
-  R1: `The public key is already in this output. A fresh, unused hash-locked address avoids long exposure until that address is spent. It does not remove short exposure while a spend waits in the mempool. ${P2TR_TEXT} This view does not build that transaction.`,
-  R2: `The public keys are already in this output. A fresh, unused hash-locked address avoids long exposure until that address is spent. It does not remove short exposure while a spend waits in the mempool. ${P2TR_TEXT} This view does not build that transaction.`,
-  R3: `${P2TR_TEXT} A fresh, unused hash-locked address avoids long exposure until that address is spent. It does not remove short exposure at spend time. A script tree, if there is one, is not visible from the output. This view does not build a transaction.`,
-  R4: "A transaction you supplied reveals the key for this hash. Other coins on the same hash are exposed by that reveal. Moving the remaining coins to a fresh hash-locked address avoids further long exposure until that address is spent. This view does not build that transaction.",
+  R1: `The public key is already in this output. A fresh, unused hash-locked address avoids long exposure until that address is spent. It does not remove short exposure while a spend waits in the mempool. ${P2TR_TEXT} An unsigned PSBT for that move can be written on this page. This page does not sign it and does not broadcast it.`,
+  R2: `The public keys are already in this output. A fresh, unused hash-locked address avoids long exposure until that address is spent. It does not remove short exposure while a spend waits in the mempool. ${P2TR_TEXT} An unsigned PSBT for that move can be written on this page. This page does not sign it and does not broadcast it.`,
+  R3: `${P2TR_TEXT} A fresh, unused hash-locked address avoids long exposure until that address is spent. It does not remove short exposure at spend time. A script tree, if there is one, is not visible from the output. An unsigned PSBT for that move can be written on this page. This page does not sign it and does not broadcast it.`,
+  R4: "A transaction you supplied reveals the key for this hash. Other coins on the same hash are exposed by that reveal. Moving the remaining coins to a fresh hash-locked address avoids further long exposure until that address is spent. An unsigned PSBT for that move can be written on this page. This page does not sign it and does not broadcast it.",
   R5: "This hash appears more than once in what you loaded. Spending any one copy would reveal the key for the others. A fresh address for each new coin avoids that. Whether any copy was already spent on chain is unknown, not checked, unless a transaction you supplied shows the reveal.",
   R6: "The output publishes a hash, not a public key. The key stays hidden until a spend reveals it. History beyond this page is unknown, not checked.",
   R7: "OP_RETURN is not a spendable public key. There is no coin to move.",

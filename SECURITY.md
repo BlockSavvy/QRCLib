@@ -75,7 +75,9 @@ P2PKH statement.
 
 `qrclib.exposure` does not look up an address. If a spend was not in the
 bytes you passed, the result says the history is unknown and was not checked.
-An extended key is refused rather than derived.
+An extended key is refused rather than derived. The workbench hygiene view
+can write an unsigned PSBT from those labels. It holds no key, and the PSBT
+has no signature. You sign it somewhere else.
 
 ## Lattice envelope
 

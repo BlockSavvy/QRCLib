@@ -189,7 +189,8 @@ test("the example file groups by rule, detects reuse, and keeps known and unknow
   assert.equal(view.tool02Href, "/workbench?tool=02&hygiene_exposed_sats=100010000&hygiene_exposed_unknown=0");
   const r1 = group(view, "R1");
   assert.equal(r1?.coins[0].unspent.includes("stated unspent"), true);
-  assert.match(r1?.guidance ?? "", /does not build/);
+  assert.match(r1?.guidance ?? "", /does not sign/);
+  assert.match(r1?.guidance ?? "", /fresh address that has not been used/);
 });
 
 test("reuse is counted across the paste and the file, and a supplied transaction can reveal a key", () => {
@@ -273,16 +274,22 @@ test("Tool 02 context is display text and Tool 04 source does not call the netwo
   assert.match(note ?? "", /assumes BIP-360 activation/);
   assert.match(formatHygieneContext("?hygiene_exposed_sats=1.5&hygiene_exposed_unknown=0") ?? "", /No exposed amount is shown/);
 
-  const files = ["hygiene.ts", "../components/hygiene-tool.tsx"];
+  const files = ["hygiene.ts", "unsigned-plan.ts", "../components/hygiene-tool.tsx"];
   for (const name of files) {
     const source = readFileSync(new URL(name, import.meta.url), "utf8");
     assert.equal(/\bfetch\s*\(/.test(source), false, name);
     assert.equal(/XMLHttpRequest|WebSocket|sendBeacon/.test(source), false, name);
-    assert.equal(/from\s+["'][^"']*psbt/.test(source), false, name);
+    assert.equal(/from\s+["'][^"']*\/psbt["']/.test(source), false, name);
+    assert.equal(/from\s+["']\.\/psbt["']/.test(source), false, name);
     assert.equal(/from\s+["'][^"']*blockspace/.test(source), false, name);
     assert.equal(/QuantumProtectedWallet/.test(source), false, name);
     assert.equal(/\bparseFloat\s*\(/.test(source), false, name);
+    assert.equal(/\bsign(?:Idx)?\s*\(/.test(source), false, name);
+    assert.equal(/\bfinalize(?:Idx)?\s*\(/.test(source), false, name);
   }
+  const plan = readFileSync(new URL("unsigned-plan.ts", import.meta.url), "utf8");
+  assert.match(plan, /@scure\/btc-signer/);
+  assert.doesNotMatch(plan, /\bWIF\b|\bgetAddress\b|randomPrivateKey/);
   const tool02 = readFileSync(new URL("../components/blockspace-tool.tsx", import.meta.url), "utf8");
   assert.match(tool02, /formatHygieneContext/);
   assert.match(tool02, /data-testid="hygiene-context"/);

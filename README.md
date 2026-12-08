@@ -74,7 +74,7 @@ The Bitcoin example signs an off-chain attestation and prints a 34-byte
 `OP_RETURN` commitment. `PQAttestationSigner` does this for a P2WPKH or
 key-path P2TR output. `QuantumProtectedWallet` is the older P2PKH statement
 and warns on use. Neither changes Bitcoin consensus. The workbench hygiene
-view is separate: it only classifies coins you paste or load from a file.
+view is separate: it classifies coins you paste or load from a file, and it can write an unsigned BIP-174 PSBT for you to sign elsewhere. It holds no key and it does not broadcast.
 The messaging
 example is not forward secret. The lattice example is approximate and assumes
 a semi-honest agent. All three limits are spelled out in
@@ -87,7 +87,7 @@ The browser runs the same X-Wing and hybrid signature constructions as `qrclib.h
 and hashes with `@noble/hashes`.
 `/hash` runs SLH-DSA-SHA2-128f in the browser only. `cryptography` 50 does not ship FIPS 205, and this
 library does not vendor a second copy. The mailbox is not forward secret. The Bitcoin Workbench classifies
-scripts you paste, shows published blockspace bounds from a vendored research export, can commit 32 bytes for a P2WPKH or P2TR sighash, and can show a watch-only hygiene view of a paste or a local file. It does not read the chain and it does
+scripts you paste, shows published blockspace bounds from a vendored research export, can commit 32 bytes for a P2WPKH or P2TR sighash, and can show a watch-only hygiene view of a paste or a local file. That view can also write an unsigned version-0 PSBT. You sign it in your own wallet. The page holds no key, does not broadcast, and does not read the chain. It does
 not change consensus. Pages that run that cryptography in the browser are marked Zero-Network. The envelope page
 is not, because CKKS stays in `examples/lhe_example.py`.
 

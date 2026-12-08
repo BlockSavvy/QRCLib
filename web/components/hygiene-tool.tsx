@@ -8,9 +8,11 @@ import {
   BASE_ASSUMPTIONS,
   EXAMPLE_LISTUNSPENT,
   buildHygieneView,
+  groupDigits,
   type HygieneCoin,
   type HygieneView,
 } from "@/lib/hygiene";
+import { buildUnsignedPlan, defaultSpendKeys, eligibilityByKey } from "@/lib/unsigned-plan";
 
 const fieldClass = "min-h-24 w-full border border-line bg-ink px-3 py-3 font-mono text-xs outline-none";
 
@@ -32,7 +34,19 @@ function matches(coin: HygieneCoin, filter: FilterId): boolean {
   return coin.chainStatus === "unknown, not checked" || coin.amountSats === null || coin.ruleId === null;
 }
 
-function CoinCard({ coin }: { coin: HygieneCoin }) {
+function CoinCard({
+  coin,
+  selected,
+  eligible,
+  reason,
+  onToggle,
+}: {
+  coin: HygieneCoin;
+  selected: boolean;
+  eligible: boolean;
+  reason: string | null;
+  onToggle: () => void;
+}) {
   const amount =
     coin.amountSats === null
       ? "Value: unknown, not checked."
@@ -55,8 +69,31 @@ function CoinCard({ coin }: { coin: HygieneCoin }) {
       </p>
       <p className="mt-1 text-xs text-muted">{coin.origin}</p>
       {coin.citations.length ? <p className="mt-1 text-xs text-muted">{coin.citations.join(" ")}</p> : null}
+      <label className="mt-3 flex min-h-11 items-start gap-2 text-sm text-paper">
+        <input
+          type="checkbox"
+          checked={selected}
+          disabled={!eligible}
+          onChange={onToggle}
+          className="mt-1 h-4 w-4 accent-brass"
+        />
+        <span>{eligible ? "Include this coin in the unsigned PSBT." : reason}</span>
+      </label>
     </article>
   );
+}
+
+function downloadPsbt(bytes: Uint8Array) {
+  const copy = new Uint8Array(bytes);
+  const blob = new Blob([copy], { type: "application/octet-stream" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "unsigned.psbt";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 export function HygieneTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolId) => void }) {
@@ -69,6 +106,10 @@ export function HygieneTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolI
   const [view, setView] = useState<HygieneView | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [stamp, setStamp] = useState("");
+  const [destination, setDestination] = useState("");
+  const [feeRate, setFeeRate] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
   const fileRef = useRef<{ name: string; text: string } | null>(null);
 
   function read(next?: { paste?: string; raw?: string; ignoreReveals?: boolean; fileText?: string | null; fileStamp?: number }) {
@@ -77,8 +118,16 @@ export function HygieneTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolI
     const ignoreReveals = next?.ignoreReveals ?? ignore;
     const fileText = next && "fileText" in next ? (next.fileText ?? null) : (fileRef.current?.text ?? null);
     const stampValue = next?.fileStamp ?? fileStamp;
-    setView(buildHygieneView({ paste, rawTxHex: raw, ignoreReveals, fileText }));
+    const nextView = buildHygieneView({ paste, rawTxHex: raw, ignoreReveals, fileText });
+    setView(nextView);
+    setSelected(defaultSpendKeys(nextView.groups.flatMap((group) => group.coins), raw));
+    setCopied(false);
     setStamp(`${paste}\n${raw}\n${ignoreReveals}\n${stampValue}`);
+  }
+
+  function toggleCoin(key: string) {
+    setSelected((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
+    setCopied(false);
   }
 
   function loadFileText(name: string, contents: string) {
@@ -91,6 +140,11 @@ export function HygieneTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolI
   }
 
   const stale = view !== null && stamp !== `${text}\n${tx}\n${ignore}\n${fileStamp}`;
+  const coins = view?.groups.flatMap((group) => group.coins) ?? [];
+  const marks = view ? eligibilityByKey(coins, tx) : {};
+  const plan = view
+    ? buildUnsignedPlan({ coins, rawTxHex: tx, destination, feeRate, selectedKeys: selected })
+    : null;
 
   function openTool02(event: MouseEvent<HTMLAnchorElement>, href: string) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -231,9 +285,18 @@ bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4,${"a".repeat(64)},1,1500000,example`}
                   <p data-testid="exposed-amount" className="text-sm leading-relaxed text-paper">
                     {view.exposedAtRestText}
                   </p>
-                  <p className="text-sm leading-relaxed text-muted">{view.revealedText}</p>
-                  <p className="text-sm leading-relaxed text-muted">{view.reusedText}</p>
-                  <p className="text-sm leading-relaxed text-muted">{view.hashOnlyText}</p>
+                  <p className="text-sm leading-relaxed text-muted">
+                    <span className="font-mono text-[11px] text-brass">REVEALED · R4 </span>
+                    {view.revealedText}
+                  </p>
+                  <p className="text-sm leading-relaxed text-muted">
+                    <span className="font-mono text-[11px] text-brass">REUSED IN THIS LOAD · R5 </span>
+                    {view.reusedText}
+                  </p>
+                  <p className="text-sm leading-relaxed text-muted">
+                    <span className="font-mono text-[11px] text-brass">HASH ONLY · R6 </span>
+                    {view.hashOnlyText}
+                  </p>
                   {view.tool02Href ? (
                     <a
                       href={view.tool02Href}
@@ -283,7 +346,14 @@ bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4,${"a".repeat(64)},1,1500000,example`}
                       <p className="text-sm leading-relaxed text-paper">{group.guidance}</p>
                       <p className="text-sm leading-relaxed text-muted">What would change this: {group.whatWouldChange}</p>
                       {shown.map((coin) => (
-                        <CoinCard key={coin.key} coin={coin} />
+                        <CoinCard
+                          key={coin.key}
+                          coin={coin}
+                          selected={selected.includes(coin.key)}
+                          eligible={marks[coin.key]?.eligible ?? false}
+                          reason={marks[coin.key]?.reason ?? null}
+                          onToggle={() => toggleCoin(coin.key)}
+                        />
                       ))}
                     </section>
                   );
@@ -309,9 +379,124 @@ bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4,${"a".repeat(64)},1,1500000,example`}
                   <h3 className="text-base font-medium">What to do</h3>
                   <p className="text-sm leading-relaxed text-paper">{view.p2trText}</p>
                   <p className="text-sm leading-relaxed text-muted">
-                    P2MR is not offered here. The informational note is labelled {view.p2mrLabel}. This view does not build
-                    a PSBT or a transaction.
+                    P2MR is not a destination. The note is labelled {view.p2mrLabel}. BIP-360 is a Draft. [HYP] The unsigned
+                    PSBT below pays an address you paste, and only an output type that is already active.
                   </p>
+                </section>
+                <section id="unsigned-psbt" data-testid="unsigned-psbt" className="space-y-3 border border-line px-3 py-3">
+                  <h3 className="text-base font-medium">Unsigned PSBT</h3>
+                  <Reading>
+                    Watch-only. This writes an unsigned BIP-174 version-0 PSBT. It does not sign and it does not broadcast.
+                    Sign it in your own wallet, and check the destination there. Unchecked coins are not inputs. A filter
+                    does not uncheck them.
+                  </Reading>
+                  <p className="text-sm leading-relaxed text-paper">
+                    If you choose a P2TR destination, that is not a hygiene improvement (Tool 01 rule R3). The gain, if there is one, is the fresh address, not the output type.
+                  </p>
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-muted">
+                      Destination address from your signing wallet. One address. This page does not create one.
+                    </span>
+                    <input
+                      value={destination}
+                      onChange={(event) => {
+                        setDestination(event.target.value);
+                        setCopied(false);
+                      }}
+                      spellCheck={false}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      className="min-h-11 w-full border border-line bg-ink px-3 py-3 font-mono text-xs outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-muted">
+                      Fee rate in sat/vB. You type this. Nothing is fetched, and no rate is chosen for you.
+                    </span>
+                    <input
+                      value={feeRate}
+                      onChange={(event) => {
+                        setFeeRate(event.target.value);
+                        setCopied(false);
+                      }}
+                      inputMode="decimal"
+                      spellCheck={false}
+                      className="min-h-11 w-full border border-line bg-ink px-3 py-3 font-mono text-xs outline-none"
+                    />
+                  </label>
+                  {stale ? <Reading>The inputs changed after this reading. Read again before you export.</Reading> : null}
+                  {plan?.status === "waiting" ? <Note>{plan.notes[0]}</Note> : null}
+                  {plan?.error ? (
+                    <p data-testid="psbt-error" className="text-sm text-alarm">
+                      {plan.error}
+                    </p>
+                  ) : null}
+                  {plan?.vsizeText ? (
+                    <div className="space-y-1 text-sm leading-relaxed text-paper">
+                      <p data-testid="psbt-vsize">Estimated signed size: {plan.vsizeText} vB. This is an estimate, not a network measurement.</p>
+                      <p data-testid="psbt-fee">
+                        Fee: {plan.feeSats === null ? "unknown" : `${groupDigits(plan.feeSats)} sats`}.
+                      </p>
+                      <p data-testid="psbt-change">
+                        Change: {plan.changeSats === null ? "not created" : `${groupDigits(plan.changeSats)} sats`}. No change output is
+                        created. This page does not create an address.
+                      </p>
+                      <p data-testid="psbt-destination-amount">
+                        Destination receives: {plan.destinationSats === null ? "unknown" : `${groupDigits(plan.destinationSats)} sats`}.
+                      </p>
+                    </div>
+                  ) : null}
+                  {plan && plan.excluded.length > 0 ? (
+                    <div className="space-y-2" data-testid="psbt-excluded">
+                      {plan.excluded.map((item) => (
+                        <p key={item.key} className="text-sm leading-relaxed text-paper">
+                          Left out{item.outpoint ? ` (${item.outpoint})` : ""}. {item.reason}
+                        </p>
+                      ))}
+                    </div>
+                  ) : null}
+                  {plan?.status === "ready" && plan.psbtBase64 && plan.psbtBytes ? (
+                    <div className="space-y-3">
+                      {plan.notes.map((note) => (
+                        <p key={note} className="text-sm leading-relaxed text-muted">
+                          {note}
+                        </p>
+                      ))}
+                      <label className="block">
+                        <span className="mb-1 block text-xs text-muted">Unsigned PSBT, base64. The binary file is the same bytes.</span>
+                        <textarea
+                          readOnly
+                          value={plan.psbtBase64}
+                          spellCheck={false}
+                          data-testid="psbt-base64"
+                          className={`${fieldClass} min-h-36`}
+                        />
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <Action
+                          disabled={stale}
+                          onClick={() => {
+                            const value = plan.psbtBase64 ?? "";
+                            if (!navigator.clipboard?.writeText) return;
+                            void navigator.clipboard.writeText(value).then(
+                              () => setCopied(true),
+                              () => setCopied(false),
+                            );
+                          }}
+                        >
+                          {copied ? "Copied" : "Copy the base64"}
+                        </Action>
+                        <Action
+                          disabled={stale}
+                          onClick={() => {
+                            if (plan.psbtBytes) downloadPsbt(plan.psbtBytes);
+                          }}
+                        >
+                          Download unsigned.psbt
+                        </Action>
+                      </div>
+                    </div>
+                  ) : null}
                 </section>
               </div>
             ) : (

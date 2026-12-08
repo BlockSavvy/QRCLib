@@ -114,6 +114,10 @@ does not prove spend control. See `SECURITY.md`. This is not a consensus change.
 already have. It does not read the chain. A hash-only output is reported as
 `unknown, not checked` unless the transaction you passed reveals the key.
 
+The workbench Tool 04 can write an unsigned BIP-174 version-0 PSBT in the
+browser from those labels. That export is not a Python call. It does not
+sign, and it does not broadcast.
+
 ## Names that moved
 
 | 0.1 | 1.0 |
