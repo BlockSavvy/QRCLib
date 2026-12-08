@@ -86,7 +86,9 @@ The Next.js app in [`web/`](web/) is what [pqcl.aiya.sh](https://pqcl.aiya.sh) d
 The browser runs the same X-Wing and hybrid signature constructions as `qrclib.hybrid` (`@noble/post-quantum`),
 and hashes with `@noble/hashes`.
 `/hash` runs SLH-DSA-SHA2-128f in the browser only. `cryptography` 50 does not ship FIPS 205, and this
-library does not vendor a second copy. The mailbox is not forward secret. The Bitcoin Workbench classifies
+library does not vendor a second copy. The mailbox wire format is `QRM2`: an offer and a packet carry
+an explicit type covered by the hybrid signature, and unversioned mailbox bytes are rejected. The
+mailbox is not forward secret. The Bitcoin Workbench classifies
 scripts you paste, shows published blockspace bounds from a vendored research export, can commit 32 bytes for a P2WPKH or P2TR sighash, and can show a watch-only hygiene view of a paste or a local file. That view can also write an unsigned version-0 PSBT. You sign it in your own wallet. The page holds no key, does not broadcast, and does not read the chain. It does
 not change consensus. Pages that run that cryptography in the browser are marked Zero-Network. The envelope page
 is not, because CKKS stays in `examples/lhe_example.py`.

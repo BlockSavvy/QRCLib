@@ -46,6 +46,26 @@ and no relinearization keys. That is why the public context stays under a
 megabyte instead of tens of megabytes. It is also why the only filters on
 offer are plaintext masks the agent already knows.
 
+## Mailbox
+
+`QRM2` frames an offer and a packet:
+
+```
+QRM2 || type || uint32be payload_len || payload || hybrid signature
+```
+
+Type `1` is an offer. Its payload is an X-Wing ciphertext (1120 bytes), and the
+signature context is `qrclib-mailbox-offer-v2`. Type `2` is a packet. Its
+payload is a 12-byte nonce followed by an AES-256-GCM ciphertext, and the
+signature context is `qrclib-mailbox-packet-v2`. The signature covers the
+magic, the type, the length, and the payload. Bytes that do not start with
+`QRM2` are rejected as an unsupported mailbox version. The previous
+unversioned layout is not read.
+
+The session key is still `HKDF-SHA256` with salt `qrclib-v1` and info
+`qrclib-session-v1`. Packet associated data is still `qrclib-msg-v1`. The
+hybrid signature algorithm is unchanged.
+
 ## Bitcoin statements
 
 `QuantumProtectedWallet` signs `QRCL-BTC-ATTEST-v1` over a display-order txid,

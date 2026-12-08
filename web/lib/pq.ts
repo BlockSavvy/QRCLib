@@ -165,6 +165,95 @@ export function decryptMessage(key: Uint8Array, nonce: Uint8Array, body: Uint8Ar
   return gcm(key, nonce, utf8("qrclib-msg-v1")).decrypt(body);
 }
 
+/** Mailbox wire format QRM2. The type byte is inside the signed prefix. */
+export const MAILBOX_MAGIC = utf8("QRM2");
+export const MAILBOX_OFFER_TYPE = 1;
+export const MAILBOX_PACKET_TYPE = 2;
+export const MAILBOX_OFFER_CONTEXT = utf8("qrclib-mailbox-offer-v2");
+export const MAILBOX_PACKET_CONTEXT = utf8("qrclib-mailbox-packet-v2");
+export const MAILBOX_HEADER_LEN = MAILBOX_MAGIC.length + 1 + 4;
+export const MAILBOX_NONCE_LEN = 12;
+
+function mailboxContext(kind: number): Uint8Array<ArrayBuffer> {
+  const raw =
+    kind === MAILBOX_OFFER_TYPE ? MAILBOX_OFFER_CONTEXT : kind === MAILBOX_PACKET_TYPE ? MAILBOX_PACKET_CONTEXT : undefined;
+  if (!raw) throw new Error("unknown mailbox message type");
+  // TextEncoder bytes are ArrayBufferLike. Copy so the hybrid signature helpers accept them.
+  return new Uint8Array(raw);
+}
+
+function u32be(value: number): Uint8Array {
+  const out = new Uint8Array(4);
+  out[0] = (value >>> 24) & 0xff;
+  out[1] = (value >>> 16) & 0xff;
+  out[2] = (value >>> 8) & 0xff;
+  out[3] = value & 0xff;
+  return out;
+}
+
+function readU32be(bytes: Uint8Array, offset: number): number {
+  return (((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0);
+}
+
+export function frameMailbox(keys: HybridSignKeys, kind: number, payload: Uint8Array): Uint8Array {
+  const context = mailboxContext(kind);
+  const prefix = concat(MAILBOX_MAGIC, Uint8Array.of(kind), u32be(payload.length), payload);
+  return concat(prefix, hybridSign(keys, prefix, context));
+}
+
+export function openMailboxFrame(
+  wire: Uint8Array,
+  kind: number,
+  peerPublic: Uint8Array,
+  signatureError = "mailbox signature rejected",
+): Uint8Array {
+  if (wire.length < MAILBOX_MAGIC.length || !equalBytes(wire.subarray(0, MAILBOX_MAGIC.length), MAILBOX_MAGIC)) {
+    throw new Error("unsupported mailbox version");
+  }
+  if (wire.length < MAILBOX_HEADER_LEN + SIZES.hybridSig) throw new Error("truncated message");
+  if (wire[MAILBOX_MAGIC.length] !== kind) throw new Error("unexpected mailbox message type");
+  const payloadLen = readU32be(wire, MAILBOX_MAGIC.length + 1);
+  const end = MAILBOX_HEADER_LEN + payloadLen;
+  if (end + SIZES.hybridSig !== wire.length) throw new Error("mailbox message length mismatch");
+  const context = mailboxContext(kind);
+  const prefix = wire.subarray(0, end);
+  const signature = wire.subarray(end);
+  if (!hybridVerify(peerPublic, prefix, signature, context)) throw new Error(signatureError);
+  return prefix.slice(MAILBOX_HEADER_LEN);
+}
+
+export function mailboxOffer(
+  signKeys: HybridSignKeys,
+  kemPublic: Uint8Array,
+): { wire: Uint8Array; shared: Uint8Array } {
+  const encapsulated = xwingEncapsulate(kemPublic);
+  return {
+    wire: frameMailbox(signKeys, MAILBOX_OFFER_TYPE, encapsulated.ciphertext),
+    shared: encapsulated.shared,
+  };
+}
+
+export function openMailboxOffer(wire: Uint8Array, peerSignPublic: Uint8Array, kemSecret: Uint8Array): Uint8Array {
+  const payload = openMailboxFrame(wire, MAILBOX_OFFER_TYPE, peerSignPublic, "offer signature rejected");
+  if (payload.length !== SIZES.xwingCt) throw new Error("offer has the wrong length");
+  return xwingDecapsulate(kemSecret, payload);
+}
+
+export function mailboxPacket(signKeys: HybridSignKeys, key: Uint8Array, plaintext: Uint8Array): Uint8Array {
+  const packed = encryptMessage(key, plaintext);
+  return frameMailbox(signKeys, MAILBOX_PACKET_TYPE, concat(packed.nonce, packed.body));
+}
+
+export function openMailboxPacket(peerSignPublic: Uint8Array, key: Uint8Array, wire: Uint8Array): Uint8Array {
+  const payload = openMailboxFrame(wire, MAILBOX_PACKET_TYPE, peerSignPublic, "message signature rejected");
+  if (payload.length < MAILBOX_NONCE_LEN + 16) throw new Error("truncated message");
+  try {
+    return decryptMessage(key, payload.subarray(0, MAILBOX_NONCE_LEN), payload.subarray(MAILBOX_NONCE_LEN));
+  } catch {
+    throw new Error("message decryption failed");
+  }
+}
+
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 function b58encode(data: Uint8Array): string {

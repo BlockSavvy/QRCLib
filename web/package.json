@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:vectors": "node --import tsx --test lib/vectors.test.ts lib/blockspace.test.ts lib/hygiene.test.ts lib/unsigned-plan.test.ts"
+    "test:vectors": "node --import tsx --test lib/vectors.test.ts lib/blockspace.test.ts lib/hygiene.test.ts lib/unsigned-plan.test.ts lib/mailbox.test.ts"
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",
