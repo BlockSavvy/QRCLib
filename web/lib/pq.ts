@@ -174,10 +174,13 @@ export const MAILBOX_PACKET_CONTEXT = utf8("qrclib-mailbox-packet-v2");
 export const MAILBOX_HEADER_LEN = MAILBOX_MAGIC.length + 1 + 4;
 export const MAILBOX_NONCE_LEN = 12;
 
-const MAILBOX_CONTEXT = new Map<number, Uint8Array>([
-  [MAILBOX_OFFER_TYPE, MAILBOX_OFFER_CONTEXT],
-  [MAILBOX_PACKET_TYPE, MAILBOX_PACKET_CONTEXT],
-]);
+function mailboxContext(kind: number): Uint8Array<ArrayBuffer> {
+  const raw =
+    kind === MAILBOX_OFFER_TYPE ? MAILBOX_OFFER_CONTEXT : kind === MAILBOX_PACKET_TYPE ? MAILBOX_PACKET_CONTEXT : undefined;
+  if (!raw) throw new Error("unknown mailbox message type");
+  // TextEncoder bytes are ArrayBufferLike. Copy so the hybrid signature helpers accept them.
+  return new Uint8Array(raw);
+}
 
 function u32be(value: number): Uint8Array {
   const out = new Uint8Array(4);
@@ -193,8 +196,7 @@ function readU32be(bytes: Uint8Array, offset: number): number {
 }
 
 export function frameMailbox(keys: HybridSignKeys, kind: number, payload: Uint8Array): Uint8Array {
-  const context = MAILBOX_CONTEXT.get(kind);
-  if (!context) throw new Error("unknown mailbox message type");
+  const context = mailboxContext(kind);
   const prefix = concat(MAILBOX_MAGIC, Uint8Array.of(kind), u32be(payload.length), payload);
   return concat(prefix, hybridSign(keys, prefix, context));
 }
@@ -213,8 +215,7 @@ export function openMailboxFrame(
   const payloadLen = readU32be(wire, MAILBOX_MAGIC.length + 1);
   const end = MAILBOX_HEADER_LEN + payloadLen;
   if (end + SIZES.hybridSig !== wire.length) throw new Error("mailbox message length mismatch");
-  const context = MAILBOX_CONTEXT.get(kind);
-  if (!context) throw new Error("unknown mailbox message type");
+  const context = mailboxContext(kind);
   const prefix = wire.subarray(0, end);
   const signature = wire.subarray(end);
   if (!hybridVerify(peerPublic, prefix, signature, context)) throw new Error(signatureError);
