@@ -1,0 +1,310 @@
+{
+ "schema": "pqcl.tool02.p2mr-blockspace/7",
+ "run_id": "2026-12-07-1916-p2mr-blockspace-v7",
+ "status": "PROMISING (pre-panel; no skeptic has reviewed this run; not claimable)",
+ "firewall": "research-only",
+ "prereg_sha256": "cd890c9e42d9087616f89b4a94dac48f50ed48ad2561b6a153f264b20e338b6d",
+ "gate_commit": "6df0c72",
+ "bounds_json_sha256": "49da7b626f3dcbb0fa88b7f854f88494d6250c60576b14b08ea28ea3ac8b12d5",
+ "units": "days of 144 blocks; lower bounds floored, upper bounds ceiled (1 decimal)",
+ "set": "S_struct = P2PK + bare multisig + P2TR ('other' excluded); envelope over four dated snapshots A..D",
+ "p2mr_label": "assumes BIP-360 activation",
+ "lb_label": "universal (default template)",
+ "s_struct": {
+  "0.10": {
+   "LB_universal": "155.8",
+   "LB_structural": "190.4",
+   "UB": "462.7",
+   "LB_consensus_universal": "155.5",
+   "LB_no_consolidation": "391.9",
+   "SENS_P2MS20_UB": "694.3",
+   "UB_blocks": "66623"
+  },
+  "0.25": {
+   "LB_universal": "62.3",
+   "LB_structural": "76.1",
+   "UB": "184.8",
+   "LB_consensus_universal": "62.2",
+   "LB_no_consolidation": "156.7",
+   "SENS_P2MS20_UB": "275.1",
+   "UB_blocks": "26599"
+  },
+  "0.50": {
+   "LB_universal": "31.1",
+   "LB_structural": "38.0",
+   "UB": "92.3",
+   "LB_consensus_universal": "31.1",
+   "LB_no_consolidation": "78.3",
+   "SENS_P2MS20_UB": "137.2",
+   "UB_blocks": "13291"
+  },
+  "1.00": {
+   "LB_universal": "15.5",
+   "LB_structural": "19.0",
+   "UB": "46.2",
+   "LB_consensus_universal": "15.5",
+   "LB_no_consolidation": "39.1",
+   "SENS_P2MS20_UB": "68.5",
+   "UB_blocks": "6644"
+  }
+ },
+ "s_struct_envelope_ABC": {
+  "0.10": {
+   "LB_universal": "155.8",
+   "LB_structural": "190.4",
+   "UB": "462.7"
+  },
+  "0.25": {
+   "LB_universal": "62.3",
+   "LB_structural": "76.1",
+   "UB": "184.8"
+  },
+  "0.50": {
+   "LB_universal": "31.1",
+   "LB_structural": "38.0",
+   "UB": "92.3"
+  },
+  "1.00": {
+   "LB_universal": "15.5",
+   "LB_structural": "19.0",
+   "UB": "46.2"
+  }
+ },
+ "s_struct_to_pqb": {
+  "0.10": {
+   "LB_universal_1to1": "18052.8",
+   "LB_structural_1to1": "18087.4",
+   "UB": "28045.2"
+  },
+  "0.25": {
+   "LB_universal_1to1": "7221.1",
+   "LB_structural_1to1": "7234.9",
+   "UB": "10935.0"
+  },
+  "0.50": {
+   "LB_universal_1to1": "3610.5",
+   "LB_structural_1to1": "3617.4",
+   "UB": "5422.0"
+  },
+  "1.00": {
+   "LB_universal_1to1": "1805.2",
+   "LB_structural_1to1": "1808.7",
+   "UB": "2699.8"
+  }
+ },
+ "per_1M_create": {
+  "P2MR": {
+   "0.10": {
+    "LB": "2.9",
+    "LB_no_consolidation": "6.5",
+    "UB": "7.8",
+    "SENS_CHANGE_UB": "10.8"
+   },
+   "0.25": {
+    "LB": "1.1",
+    "LB_no_consolidation": "2.6",
+    "UB": "3.2",
+    "SENS_CHANGE_UB": "4.3"
+   },
+   "0.50": {
+    "LB": "0.5",
+    "LB_no_consolidation": "1.3",
+    "UB": "1.6",
+    "SENS_CHANGE_UB": "2.2"
+   },
+   "1.00": {
+    "LB": "0.2",
+    "LB_no_consolidation": "0.6",
+    "UB": "0.8",
+    "SENS_CHANGE_UB": "1.1"
+   }
+  },
+  "PQB": {
+   "0.10": {
+    "LB": "327.5",
+    "LB_no_consolidation": "331.0",
+    "UB": "509.7",
+    "SENS_CHANGE_UB": "513.0"
+   },
+   "0.25": {
+    "LB": "131.0",
+    "LB_no_consolidation": "132.4",
+    "UB": "198.9",
+    "SENS_CHANGE_UB": "200.2"
+   },
+   "0.50": {
+    "LB": "65.5",
+    "LB_no_consolidation": "66.2",
+    "UB": "98.7",
+    "SENS_CHANGE_UB": "99.3"
+   },
+   "1.00": {
+    "LB": "32.7",
+    "LB_no_consolidation": "33.1",
+    "UB": "49.2",
+    "SENS_CHANGE_UB": "49.5"
+   }
+  }
+ },
+ "per_1M_spend": {
+  "SHRINCS-stateful [HYP]": {
+   "0.10": {
+    "LB": "13.7",
+    "LB_no_consolidation": "17.5",
+    "UB": "89.7",
+    "SENS_DEPTH_UB": "90.2"
+   },
+   "0.25": {
+    "LB": "5.5",
+    "LB_no_consolidation": "7.0",
+    "UB": "35.6",
+    "SENS_DEPTH_UB": "35.8"
+   },
+   "0.50": {
+    "LB": "2.7",
+    "LB_no_consolidation": "3.5",
+    "UB": "17.8",
+    "SENS_DEPTH_UB": "17.9"
+   },
+   "1.00": {
+    "LB": "1.3",
+    "LB_no_consolidation": "1.7",
+    "UB": "8.9",
+    "SENS_DEPTH_UB": "9.0"
+   }
+  },
+  "SHRINCS-stateless [HYP]": {
+   "0.10": {
+    "LB": "104.7",
+    "LB_no_consolidation": "108.4",
+    "UB": "110.4",
+    "SENS_DEPTH_UB": "111.0"
+   },
+   "0.25": {
+    "LB": "41.9",
+    "LB_no_consolidation": "43.3",
+    "UB": "43.8",
+    "SENS_DEPTH_UB": "44.0"
+   },
+   "0.50": {
+    "LB": "20.9",
+    "LB_no_consolidation": "21.6",
+    "UB": "21.8",
+    "SENS_DEPTH_UB": "22.0"
+   },
+   "1.00": {
+    "LB": "10.4",
+    "LB_no_consolidation": "10.8",
+    "UB": "10.9",
+    "SENS_DEPTH_UB": "11.0"
+   }
+  },
+  "ML-DSA-44 [HYP]": {
+   "0.10": {
+    "LB": "68.3",
+    "LB_no_consolidation": "72.0",
+    "UB": "73.1",
+    "SENS_DEPTH_UB": "73.7"
+   },
+   "0.25": {
+    "LB": "27.3",
+    "LB_no_consolidation": "28.8",
+    "UB": "29.1",
+    "SENS_DEPTH_UB": "29.3"
+   },
+   "0.50": {
+    "LB": "13.6",
+    "LB_no_consolidation": "14.4",
+    "UB": "14.5",
+    "SENS_DEPTH_UB": "14.7"
+   },
+   "1.00": {
+    "LB": "6.8",
+    "LB_no_consolidation": "7.2",
+    "UB": "7.3",
+    "SENS_DEPTH_UB": "7.3"
+   }
+  },
+  "ML-DSA-65 [HYP]": {
+   "0.10": {
+    "LB": "94.9",
+    "LB_no_consolidation": "98.6",
+    "UB": "100.4",
+    "SENS_DEPTH_UB": "100.9"
+   },
+   "0.25": {
+    "LB": "37.9",
+    "LB_no_consolidation": "39.4",
+    "UB": "39.8",
+    "SENS_DEPTH_UB": "40.1"
+   },
+   "0.50": {
+    "LB": "18.9",
+    "LB_no_consolidation": "19.7",
+    "UB": "19.9",
+    "SENS_DEPTH_UB": "20.0"
+   },
+   "1.00": {
+    "LB": "9.4",
+    "LB_no_consolidation": "9.8",
+    "UB": "10.0",
+    "SENS_DEPTH_UB": "10.0"
+   }
+  },
+  "SLH-DSA-SHA2-128f [HYP]": {
+   "0.10": {
+    "LB": "301.2",
+    "LB_no_consolidation": "304.9",
+    "UB": "319.2",
+    "SENS_DEPTH_UB": "319.8"
+   },
+   "0.25": {
+    "LB": "120.4",
+    "LB_no_consolidation": "121.9",
+    "UB": "124.3",
+    "SENS_DEPTH_UB": "124.5"
+   },
+   "0.50": {
+    "LB": "60.2",
+    "LB_no_consolidation": "60.9",
+    "UB": "61.6",
+    "SENS_DEPTH_UB": "61.7"
+   },
+   "1.00": {
+    "LB": "30.1",
+    "LB_no_consolidation": "30.4",
+    "UB": "30.7",
+    "SENS_DEPTH_UB": "30.8"
+   }
+  },
+  "PQB": {
+   "0.10": {
+    "LB": "2.8",
+    "LB_no_consolidation": "6.5",
+    "UB": "112.7"
+   },
+   "0.25": {
+    "LB": "1.1",
+    "LB_no_consolidation": "2.6",
+    "UB": "44.7"
+   },
+   "0.50": {
+    "LB": "0.5",
+    "LB_no_consolidation": "1.3",
+    "UB": "22.3"
+   },
+   "1.00": {
+    "LB": "0.2",
+    "LB_no_consolidation": "0.6",
+    "UB": "11.2"
+   }
+  }
+ },
+ "labels": {
+  "LB_universal": "universal (default template) lower bound",
+  "LB_consensus_universal": "sensitivity: consensus 4M WU / 80k sigops",
+  "SENS_P2MS20_UB": "sensitivity, bare multisig m = 20",
+  "LB_no_consolidation": "lower bound if migrated UTXOs are not consolidated"
+ },
+ "hyp_note": "[HYP] rows need a soft fork: every PQ signature exceeds BIP-342's 520 B stack-element cap; P2MR (BIP-360) is not activated"
+}

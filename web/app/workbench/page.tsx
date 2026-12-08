@@ -1,43 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AttestTool } from "@/components/attest-tool";
+import { BlockspaceTool } from "@/components/blockspace-tool";
 import { ExposureTool } from "@/components/exposure-tool";
-import { Studio } from "@/components/studio";
-import { ToolPicker, toolCopy, type ToolId } from "@/components/tool-picker";
-import { Note } from "@/components/ui";
+import type { ToolId } from "@/components/tool-picker";
+
+function readTool(value: string | null): ToolId | null {
+  return value === "01" || value === "02" || value === "03" ? value : null;
+}
 
 export default function WorkbenchPage() {
   const [tool, setTool] = useState<ToolId>("01");
+
+  useEffect(() => {
+    const initial = readTool(new URLSearchParams(window.location.search).get("tool"));
+    if (initial) setTool(initial);
+  }, []);
+
+  function onTool(id: ToolId) {
+    setTool(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tool", id);
+    window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}`);
+  }
+
   return (
     <div className="space-y-4">
       <header className="max-w-3xl">
         <p className="font-mono text-[11px] tracking-wide text-brass">BITCOIN WORKBENCH</p>
-        <h1 className="mt-2 text-2xl font-medium">Classify the script. Commit 32 bytes. Do not pretend to read the chain.</h1>
+        <h1 className="mt-2 text-2xl font-medium">Classify a script. Read a published bound. Commit 32 bytes.</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Miners still check secp256k1. Tool 01 scores outputs you paste. A public key in the script is exposed now. A hash
-          is not, until a spend you actually supplied reveals it. Tool 03 signs a hybrid statement about a txid or a
-          version-0 PSBT sighash and shows the 34-byte OP_RETURN. Neither tool makes the coins quantum-safe.
+          is not, until a spend you actually supplied reveals it. Tool 02 shows day bounds from one research export for a
+          move of S_struct into P2MR, or into one PQB vault per UTXO. Tool 03 signs a hybrid statement about a txid or a
+          version-0 PSBT sighash and shows the 34-byte OP_RETURN. None of these tools makes the coins quantum-safe.
         </p>
       </header>
-      {tool === "01" ? <ExposureTool tool={tool} onTool={setTool} /> : null}
-      {tool === "02" ? (
-        <Studio
-          controls={
-            <div className="space-y-4">
-              <ToolPicker tool={tool} onTool={setTool} />
-              <Note>{toolCopy("02")}</Note>
-            </div>
-          }
-          output={
-            <div className="space-y-3">
-              <h2 className="text-lg font-medium">Nothing was computed</h2>
-              <Note>There is no weight, fee, or attack result. Those numbers are not being estimated.</Note>
-            </div>
-          }
-        />
-      ) : null}
-      {tool === "03" ? <AttestTool tool={tool} onTool={setTool} /> : null}
+      {tool === "01" ? <ExposureTool tool={tool} onTool={onTool} /> : null}
+      {tool === "02" ? <BlockspaceTool tool={tool} onTool={onTool} /> : null}
+      {tool === "03" ? <AttestTool tool={tool} onTool={onTool} /> : null}
     </div>
   );
 }

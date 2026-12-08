@@ -9,7 +9,7 @@ const tools = [
   {
     id: "02",
     title: "Blockspace estimator",
-    status: "Not in this build",
+    status: "Vendored bounds. No chain lookup.",
   },
   {
     id: "03",
@@ -25,7 +25,7 @@ export function toolCopy(id: ToolId): string {
     return "Paste addresses, scriptPubKeys, or outputs. The score uses the rules in the output pane. Nothing is looked up.";
   }
   if (id === "02") {
-    return "This would estimate witness weight. No fee rate, no size model, and no attack simulation are running.";
+    return "Shows published day bounds from one research export. Four shares. Assumes BIP-360 activation. Queueing and fees are out of scope.";
   }
   return "Signs a txid, or the BIP-143 or BIP-341 sighash of a version-0 PSBT, and shows the 34-byte OP_RETURN. The PSBT is not modified. No consensus signature is created.";
 }
