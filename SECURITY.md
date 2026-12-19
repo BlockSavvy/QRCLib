@@ -21,6 +21,16 @@ Those implementations have been deleted. 1.0 is a thin wrapper:
 Do not vendor a second pure-Python lattice implementation "for platforms
 without wheels." If the wheel is missing, fail closed.
 
+## Production Crypto Firewall
+
+Production Crypto Firewall: research bounds and estimators are research-only.
+Production QRCLib ships only NIST FIPS 203/204/205 and peer-reviewed Bitcoin
+standards. PQCL Lab research wins feed benchmarks, estimators, formal proofs,
+and BIP/Delving drafts. They never become unstandardized signing code.
+
+The live Bitcoin Lab at https://pqcl.aiya.sh/workbench shows those research
+results labelled `CONFIRMED_PARTIAL`. That label is not production guidance.
+
 ## What "hybrid" means here
 
 * **X-Wing** remains confidential if either ML-KEM-768 or X25519 does, in the
@@ -75,9 +85,15 @@ P2PKH statement.
 
 `qrclib.exposure` does not look up an address. If a spend was not in the
 bytes you passed, the result says the history is unknown and was not checked.
-An extended key is refused rather than derived. The workbench hygiene view
-can write an unsigned PSBT from those labels. It holds no key, and the PSBT
-has no signature. You sign it somewhere else.
+An extended key is refused rather than derived.
+
+The Bitcoin Lab at `/workbench` has four tools. Tool 01 is the exposure
+auditor. Tool 02 shows published blockspace bounds and an Attack Lab. Tool 03
+is the attestation and PSBT proof studio. Tool 04 is a watch-only hygiene
+view: it can write an unsigned PSBT from those labels, holds no key, and
+refuses xpubs, xprvs, and WIF keys. The PSBT has no signature. You sign it
+somewhere else. None of these tools makes coins quantum-safe. See
+[docs/bitcoin-lab.md](docs/bitcoin-lab.md).
 
 ## Lattice envelope
 

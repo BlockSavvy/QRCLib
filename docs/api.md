@@ -116,9 +116,11 @@ does not prove spend control. See `SECURITY.md`. This is not a consensus change.
 already have. It does not read the chain. A hash-only output is reported as
 `unknown, not checked` unless the transaction you passed reveals the key.
 
-The workbench Tool 04 can write an unsigned BIP-174 version-0 PSBT in the
-browser from those labels. That export is not a Python call. It does not
-sign, and it does not broadcast.
+The Bitcoin Lab at `/workbench` is documented in [bitcoin-lab.md](bitcoin-lab.md).
+Tool 01 is this classifier. Tool 03 is the browser form of
+`PQAttestationSigner`. Tool 04 can write an unsigned BIP-174 version-0 PSBT
+in the browser from those labels. That export is not a Python call. It does
+not sign, and it does not broadcast. xpubs, xprvs, and WIF keys are refused.
 
 ## Names that moved
 
