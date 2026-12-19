@@ -4,12 +4,12 @@ import { Nav } from "@/components/nav";
 import { ZeroNetworkBanner } from "@/components/zero-network";
 import "./globals.css";
 
-const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-sans" });
+const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "QRCLib",
-  description: "Hybrid post-quantum keys, and a Bitcoin workbench that commits 32 bytes without changing consensus.",
+  title: "QRCLib · Bitcoin Lab",
+  description: "Hybrid post-quantum keys, and a Bitcoin Lab that classifies scripts, shows published bounds, and commits 32 bytes without changing consensus.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

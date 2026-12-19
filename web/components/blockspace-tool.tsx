@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { formatHygieneContext } from "@/lib/hygiene";
 import { BoundsChart } from "@/components/bounds-chart";
 import { Studio } from "@/components/studio";
-import { ToolPicker, toolCopy, type ToolId } from "@/components/tool-picker";
+import { toolCopy } from "@/components/tool-picker";
 import { Action, Note, Reading } from "@/components/ui";
 import {
   SHARES,
@@ -211,7 +211,7 @@ function BoundCell({
   );
 }
 
-export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolId) => void }) {
+export function BlockspaceTool() {
   const [share, setShare] = useState<Share>("0.10");
   const [target, setTarget] = useState<Target>("p2mr");
   const [packing, setPacking] = useState<Packing>("universal");
@@ -242,7 +242,10 @@ export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: To
       <Studio
         controls={
           <div className="space-y-4">
-            <ToolPicker tool={tool} onTool={onTool} />
+            <div>
+              <p className="font-mono text-[11px] tracking-wide text-brass">TOOL 02 · BLOCKSPACE ESTIMATOR</p>
+              <h2 className="mt-1 text-lg font-medium">Choose a share and a target</h2>
+            </div>
             <div>
               <p className="mb-2 text-xs text-muted">Blockspace share. The export publishes these four.</p>
               <div className="grid grid-cols-2 gap-2">
@@ -337,6 +340,20 @@ export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: To
                   Try 1 day
                 </Action>
               </div>
+              <div aria-live="polite" data-testid="attack-verdict-controls">
+                {verdict ? (
+                  <div className="space-y-2 border border-line bg-ink px-3 py-3">
+                    {stale ? <Reading>The inputs changed after this test. Test again to refresh it.</Reading> : null}
+                    {explain(verdict).map((line, index) => (
+                      <p key={`controls-${verdict.kind}-${index}`} className="text-sm leading-relaxed text-paper">
+                        {line}
+                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <Note>No claim tested. A count under the published floor is refused.</Note>
+                )}
+              </div>
               <Note>{capNote()}</Note>
             </form>
           </div>
@@ -385,6 +402,11 @@ export function BlockspaceTool({ tool, onTool }: { tool: ToolId; onTool: (id: To
             </p>
             <p className="text-xs text-muted">{head.outOfScope}</p>
             <p className="text-xs text-muted">{head.units}</p>
+            <p className="text-sm">
+              <a href="#lab-progress" className="text-brass-2 underline">
+                Jump to verified PQCL Lab progress
+              </a>
+            </p>
             <div id="blockspace-chart">
               <BoundsChart
                 rows={migrationBars(target)}

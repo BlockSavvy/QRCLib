@@ -2,7 +2,7 @@
 
 import { useRef, useState, type MouseEvent } from "react";
 import { Studio } from "@/components/studio";
-import { ToolPicker, toolCopy, type ToolId } from "@/components/tool-picker";
+import { toolCopy, type ToolId } from "@/components/tool-picker";
 import { Action, Note, Reading } from "@/components/ui";
 import {
   BASE_ASSUMPTIONS,
@@ -96,7 +96,7 @@ function downloadPsbt(bytes: Uint8Array) {
   URL.revokeObjectURL(url);
 }
 
-export function HygieneTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolId) => void }) {
+export function HygieneTool({ onTool }: { onTool: (id: ToolId) => void }) {
   const [text, setText] = useState("");
   const [tx, setTx] = useState("");
   const [ignore, setIgnore] = useState(false);
@@ -159,7 +159,10 @@ export function HygieneTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolI
       <Studio
         controls={
           <div className="space-y-4">
-            <ToolPicker tool={tool} onTool={onTool} />
+            <div>
+              <p className="font-mono text-[11px] tracking-wide text-brass">TOOL 04 · HYGIENE VIEW</p>
+              <h2 className="mt-1 text-lg font-medium">Load coins. This page never signs.</h2>
+            </div>
             <Reading>
               Watch-only hygiene view. This page never holds keys and never signs. Anything it did not check is shown as
               unknown, not checked.
@@ -224,7 +227,14 @@ export function HygieneTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolI
                   reader.readAsText(file);
                 }}
               />
-              {fileName ? <p className="mt-2 text-xs text-brass-2">Loaded file name: {fileName}. The file text is not shown.</p> : null}
+              {fileName ? (
+                <p className="mt-2 text-xs text-brass-2">
+                  Loaded file name: {fileName}. The file text is not shown.
+                  {fileName === "example-listunspent.json"
+                    ? " The file picker stays empty because this example was loaded by the button."
+                    : ""}
+                </p>
+              ) : null}
               {readError ? <p className="mt-2 text-sm text-alarm">{readError}</p> : null}
             </div>
             <div className="flex flex-wrap gap-2">
