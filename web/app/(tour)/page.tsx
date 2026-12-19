@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CryptoFirewall } from "@/components/crypto-firewall";
+import { LabCta } from "@/components/lab-cta";
+import { LAB_TOOLS } from "@/components/tool-picker";
 import { Action, Note, Panel, Reading } from "@/components/ui";
+import { HASH_WALLET_V10, JPEG_V2, P2MR_V11 } from "@/lib/lab-progress";
 import { runBench, type Bench } from "@/lib/pq";
 
 const tour = [
-  ["/workbench", "Bitcoin Workbench", "P2WPKH or P2TR. Commit 32 bytes. The signature stays off chain."],
   ["/exchange", "Exchange", "Two parties agree on a secret. Hashes cannot do this part."],
   ["/sign", "Sign", "Lattice plus Ed25519. Both halves must pass. Aimed at a quantum computer."],
   ["/hash", "Hash", "SLH-DSA. No lattice and no curve. Larger today, not smaller."],
@@ -58,12 +61,12 @@ const advice: Record<Job, Record<Worry, { href: string; title: string; body: str
   btc: {
     quantum: {
       href: "/workbench",
-      title: "Do not reveal the secp256k1 key",
+      title: "Open Bitcoin Lab",
       body: "An address that has never sent a transaction has not published its public key. When you do spend, miners still check secp256k1. The post-quantum signature stays off chain, behind a 32-byte commitment.",
     },
     structure: {
       href: "/workbench",
-      title: "Same operational rule",
+      title: "Open Bitcoin Lab",
       body: "Gather a multisig off chain, so the individual signatures are not published. A break then degrades to whoever holds the bundle, not to the whole network. Do not rush a migration to do this.",
     },
   },
@@ -73,8 +76,8 @@ export default function Home() {
   const [bench, setBench] = useState<Bench | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [job, setJob] = useState<Job>("sign");
-  const [worry, setWorry] = useState<Worry>("structure");
+  const [job, setJob] = useState<Job>("btc");
+  const [worry, setWorry] = useState<Worry>("quantum");
   const pick = advice[job][worry];
 
   function go() {
@@ -96,25 +99,101 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-medium tracking-tight">Two different threats. Two different locks.</h1>
-        <p className="mt-3 text-base leading-relaxed text-muted">
-          A quantum computer breaks elliptic curves and leaves hashes and, as far as anyone has proved, lattices.
-          A shortcut in the structured math would hit lattices and might hit curves. Those are not the same failure,
-          and this site will not pretend one algorithm covers both.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)] lg:items-end">
+        <div>
+          <p className="font-mono text-[11px] tracking-wide text-brass">QRCLIB · HYBRID POST-QUANTUM CRYPTO</p>
+          <h1 className="mt-3 max-w-3xl text-3xl font-medium tracking-tight sm:text-4xl">
+            Bitcoin Lab first. Then the locks behind it.
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            QRCLib is a post-quantum library and a browser lab. The Bitcoin Lab classifies scripts you paste, shows
+            published migration bounds, commits 32 bytes without changing consensus, and reviews coin hygiene. Miners
+            still check secp256k1. None of these tools makes coins quantum-safe.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <LabCta size="hero" />
+            <a
+              href="#tools"
+              className="inline-flex min-h-12 items-center border border-line bg-panel px-4 text-sm text-paper hover:border-brass"
+            >
+              Jump to Tools 01–04
+            </a>
+          </div>
+        </div>
+        <CryptoFirewall />
+      </section>
 
-      <Panel eyebrow="CHOOSE" title="What are you actually doing?">
+      <section id="tools" className="space-y-3">
+        <div>
+          <p className="font-mono text-[11px] tracking-wide text-brass">BITCOIN LAB</p>
+          <h2 className="mt-1 text-xl font-medium">Four tools. Open one and start.</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {LAB_TOOLS.map((tool) => (
+            <Link
+              key={tool.id}
+              href={`/workbench?tool=${tool.id}`}
+              className="border border-line bg-panel p-4 hover:border-brass focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-2"
+            >
+              <p className="font-mono text-[11px] text-brass">Tool {tool.id}</p>
+              <p className="mt-2 text-lg font-medium text-paper">{tool.title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{tool.status}</p>
+              <p className="mt-3 text-sm text-brass-2">{tool.action} →</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="border border-line bg-panel p-4 sm:p-5">
+        <p className="font-mono text-[11px] tracking-wide text-brass">PQCL LAB · {P2MR_V11.status}</p>
+        <h2 className="mt-1 text-xl font-medium">Verified research, labelled honestly</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+          Three panel-reviewed results sit in the Lab. Each one is {P2MR_V11.status}. Research bounds stay research-only.
+        </p>
+        <ul className="mt-4 grid gap-3 md:grid-cols-3">
+          <li className="border border-line bg-ink p-3">
+            <p className="text-sm text-paper">{P2MR_V11.title}</p>
+            <p className="mt-2 font-mono text-xs text-brass-2">
+              {P2MR_V11.version} · {P2MR_V11.status}
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              Mainnet snapshot at block {P2MR_V11.snapshotBlock}: {P2MR_V11.strictlyExposed} strictly exposed UTXOs.
+            </p>
+          </li>
+          <li className="border border-line bg-ink p-3">
+            <p className="text-sm text-paper">{HASH_WALLET_V10.title}</p>
+            <p className="mt-2 font-mono text-xs text-brass-2">
+              {HASH_WALLET_V10.version} · {HASH_WALLET_V10.status}
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              TLA+ invariants. Defects {HASH_WALLET_V10.defects} caught.
+            </p>
+          </li>
+          <li className="border border-line bg-ink p-3">
+            <p className="text-sm text-paper">{JPEG_V2.title}</p>
+            <p className="mt-2 font-mono text-xs text-brass-2">
+              {JPEG_V2.version} · {JPEG_V2.status}
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              L_0 = {JPEG_V2.l0}. L_5 = {JPEG_V2.l5}. C1 = {JPEG_V2.c1}.
+            </p>
+          </li>
+        </ul>
+        <Link href="/workbench#lab-progress" className="mt-4 inline-flex min-h-11 items-center text-sm text-brass-2">
+          Read the verified Lab progress →
+        </Link>
+      </section>
+
+      <Panel eyebrow="CRYPTO PAGES" title="What are you actually doing?">
         <Choice
           label="Job"
           value={job}
           options={[
+            ["btc", "Work on Bitcoin coins"],
             ["agree", "Agree on a secret"],
             ["sign", "Sign a message"],
             ["hide", "Hide numbers"],
-            ["btc", "Commit a Bitcoin tx"],
           ]}
           onChange={setJob}
         />
@@ -128,15 +207,19 @@ export default function Home() {
           onChange={setWorry}
         />
         <Reading>{pick.body}</Reading>
-        <Link href={pick.href} className="inline-flex min-h-11 items-center border border-brass bg-brass px-4 text-sm text-ink">
-          {pick.title}
-        </Link>
+        {pick.href === "/workbench" ? (
+          <LabCta />
+        ) : (
+          <Link href={pick.href} className="inline-flex min-h-11 items-center border border-brass bg-brass px-4 text-sm text-ink">
+            {pick.title}
+          </Link>
+        )}
       </Panel>
 
-      <Panel eyebrow="TOUR" title="What the other pages do">
-        <ul className="space-y-3">
+      <Panel eyebrow="LIBRARY PAGES" title="The other pages">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {tour.map(([href, label, line]) => (
-            <li key={href}>
+            <li key={href} className="border border-line bg-ink p-3">
               <Link href={href} className="text-sm text-brass-2">
                 {label}
               </Link>
@@ -187,7 +270,7 @@ export default function Home() {
         <Size label="X-Wing public key" bytes={1216} max={1216} />
         <Note>
           A Bitcoin OP_RETURN output holds 80 bytes. The hybrid signature is 3,373 bytes, so it cannot go in the
-          transaction. The hash signature is larger still, 17,088 bytes. The Bitcoin page puts a 32-byte hash of
+          transaction. The hash signature is larger still, 17,088 bytes. The Bitcoin Lab puts a 32-byte hash of
           the attestation on chain instead.
         </Note>
       </Panel>

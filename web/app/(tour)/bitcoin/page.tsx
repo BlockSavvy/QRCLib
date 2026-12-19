@@ -52,7 +52,7 @@ export default function Bitcoin() {
           P2PKH address, then a hybrid signature over the transaction id. Only a hash of that attestation
           is small enough for an OP_RETURN output. The{" "}
           <Link href="/workbench" className="text-brass-2">
-            Bitcoin Workbench
+            Bitcoin Lab
           </Link>{" "}
           is the same idea for a P2WPKH or P2TR script. This page stays on the legacy address.
         </p>

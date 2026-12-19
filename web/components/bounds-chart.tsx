@@ -115,21 +115,23 @@ export function BoundsChart({
         </div>
         <p className="text-[11px] text-muted">Days, log scale. Tick marks are the scale. Labels are the export&apos;s day counts.</p>
       </div>
-      <table className="sr-only">
-        <caption>{title}</caption>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.label}</th>
-              {row.marks.map((mark) => (
-                <td key={mark.name}>
-                  {mark.name} {mark.value}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>{title}</caption>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{row.label}</th>
+                {row.marks.map((mark) => (
+                  <td key={mark.name}>
+                    {mark.name} {mark.value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

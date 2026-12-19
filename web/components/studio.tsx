@@ -10,7 +10,7 @@ export function Studio({ controls, output }: { controls: ReactNode; output: Reac
       </section>
       <section
         aria-label="Output"
-        className="min-w-0 border border-line bg-panel p-4 sm:p-5 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-auto"
+        className="min-w-0 scroll-mt-48 border border-line bg-panel p-4 sm:p-5 lg:sticky lg:top-40 lg:max-h-[calc(100vh-11rem)] lg:overflow-auto"
       >
         {output}
       </section>

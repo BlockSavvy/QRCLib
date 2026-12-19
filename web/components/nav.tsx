@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LabCta } from "@/components/lab-cta";
 
-const lab = [
+const pages = [
   ["/", "Start"],
   ["/exchange", "Exchange"],
   ["/sign", "Sign"],
@@ -11,7 +12,7 @@ const lab = [
   ["/messages", "Mail"],
   ["/bitcoin", "Bitcoin"],
   ["/envelope", "Envelope"],
-];
+] as const;
 
 export function Nav() {
   const path = usePathname() ?? "/";
@@ -19,23 +20,28 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-ink">
       <div className="mx-auto max-w-6xl px-4">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+        <div className="flex flex-wrap items-center gap-3 py-3">
           <Link href="/" className="py-2 text-sm font-medium tracking-wide text-brass-2">
             QRCLib
           </Link>
-          <Link
-            href="/workbench"
-            aria-current={workbench ? "page" : undefined}
-            className="inline-flex min-h-11 items-center border border-brass bg-brass px-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass-2"
-          >
-            Bitcoin Workbench
-          </Link>
+          <LabCta current={workbench} />
           <a href="https://github.com/BlockSavvy/QRCLib" className="ml-auto py-2 text-sm text-muted">
             GitHub
           </a>
         </div>
-        <nav aria-label="Lab" className="flex flex-wrap gap-x-1 pb-1 text-sm">
-          {lab.map(([href, label]) => {
+        <nav aria-label="Site" className="flex flex-wrap gap-1 pb-2 text-sm">
+          <Link
+            href="/workbench"
+            aria-current={workbench ? "page" : undefined}
+            className={
+              workbench
+                ? "min-h-11 border-b-2 border-brass px-2 py-2 text-paper"
+                : "min-h-11 px-2 py-2 text-muted"
+            }
+          >
+            Bitcoin Lab
+          </Link>
+          {pages.map(([href, label]) => {
             const active = href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
             return (
               <Link
@@ -44,7 +50,7 @@ export function Nav() {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "min-h-11 border-b border-brass px-2 py-2 text-paper"
+                    ? "min-h-11 border-b-2 border-brass px-2 py-2 text-paper"
                     : "min-h-11 px-2 py-2 text-muted"
                 }
               >

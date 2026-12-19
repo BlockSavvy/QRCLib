@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Studio } from "@/components/studio";
-import { ToolPicker, toolCopy, type ToolId } from "@/components/tool-picker";
+import { toolCopy } from "@/components/tool-picker";
 import { Action, Note, Python, Reading } from "@/components/ui";
 import {
   attestationMessage,
@@ -86,7 +86,7 @@ assert attestation.verify()
 assert len(attestation.op_return_script()) == 34`;
 }
 
-export function AttestTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolId) => void }) {
+export function AttestTool() {
   const [mode, setMode] = useState<Mode>("txid");
   const [context, setContext] = useState<SpendContextName>("p2wpkh");
   const [txid, setTxid] = useState("11".repeat(32));
@@ -208,7 +208,10 @@ export function AttestTool({ tool, onTool }: { tool: ToolId; onTool: (id: ToolId
     <Studio
       controls={
         <div className="space-y-4">
-          <ToolPicker tool={tool} onTool={onTool} />
+          <div>
+            <p className="font-mono text-[11px] tracking-wide text-brass">TOOL 03 · ATTESTATION</p>
+            <h2 className="mt-1 text-lg font-medium">Sign a statement. Keep it off chain.</h2>
+          </div>
           <div>
             <p className="mb-2 text-xs text-muted">What to sign</p>
             <div className="flex flex-wrap gap-2">

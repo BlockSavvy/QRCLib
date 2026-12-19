@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Bitcoin Lab
+
+The demo now opens with a primary Bitcoin Lab button in the header and above the fold. Tools 01–04 are a tab row on `/workbench`. The Lab also shows the verified PQCL research results as `CONFIRMED_PARTIAL`, with the production crypto firewall note. Production signing and key generation are unchanged.
+
 ### Mailbox
 
 Offers and packets use wire format `QRM2`. The frame is the magic `QRM2`, a type byte (`1` offer, `2` packet), a 4-byte payload length, the payload, and a hybrid signature over that prefix. Offers are signed under the context `qrclib-mailbox-offer-v2`. Packets are signed under `qrclib-mailbox-packet-v2`. Unversioned mailbox bytes are rejected with `VerificationFailed: unsupported mailbox version`.
