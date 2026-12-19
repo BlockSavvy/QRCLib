@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Documentation
+
+The README, Bitcoin Lab notes, security notes, and package metadata now match
+the live site at https://pqcl.aiya.sh and the Lab at
+https://pqcl.aiya.sh/workbench. Tools 01–04, the production crypto firewall,
+and the `CONFIRMED_PARTIAL` research highlights are documented from the
+current Lab. Production signing and key generation are unchanged.
+
 ### Bitcoin Lab
 
 The demo now opens with a primary Bitcoin Lab button in the header and above the fold. Tools 01–04 are a tab row on `/workbench`. The Lab also shows the verified PQCL research results as `CONFIRMED_PARTIAL`, with the production crypto firewall note. Production signing and key generation are unchanged.

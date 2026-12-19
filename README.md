@@ -1,6 +1,55 @@
 # QRCLib
 
-Post-quantum primitives for Python, wrapped rather than reimplemented.
+QRCLib is a post-quantum library and a browser lab. Production calls wrap NIST
+standards. The Bitcoin Lab classifies scripts
+you paste, shows published migration bounds, commits 32 bytes without changing
+consensus, and reviews coin hygiene. Miners still check secp256k1. None of
+these tools makes coins quantum-safe.
+
+- Live site: [https://pqcl.aiya.sh](https://pqcl.aiya.sh)
+- Bitcoin Lab: [https://pqcl.aiya.sh/workbench](https://pqcl.aiya.sh/workbench)
+
+## Production Crypto Firewall
+
+Production Crypto Firewall: research bounds and estimators are research-only.
+Production QRCLib ships only NIST FIPS 203/204/205 and peer-reviewed Bitcoin
+standards. PQCL Lab research wins feed benchmarks, estimators, formal proofs,
+and BIP/Delving drafts. They never become unstandardized signing code.
+
+Read [SECURITY.md](SECURITY.md) before using this for anything real.
+
+## Bitcoin Lab
+
+The Next.js app in [`web/`](web/) is what [pqcl.aiya.sh](https://pqcl.aiya.sh)
+deploys. `/workbench` is the Bitcoin Lab. Tools 01–04 run in the browser, hold
+no spending key, do not broadcast, and do not read the chain. Full notes are
+in [docs/bitcoin-lab.md](docs/bitcoin-lab.md).
+
+| Tool | Name | What it does |
+| --- | --- | --- |
+| 01 | BTC Quantum Exposure Auditor | Paste addresses, scriptPubKeys, or outputs. The auditor labels whether a secp256k1 key is already public. Nothing is looked up. |
+| 02 | Blockspace Estimator + P2MR Attack Lab | Shows published migration-day bounds and refuses a day count under the published floor. The Lab also records the verified mainnet snapshot at block 961,000. |
+| 03 | Attestation & PSBT Proof Studio | Hybrid-signs a txid, or the BIP-143 / BIP-341 sighash of a version-0 PSBT, and shows the 34-byte `OP_RETURN`. The PSBT is not modified. |
+| 04 | Watch-Only Quantum-Hygiene Wallet | Local paste or file import, Tool 01 labels, and an unsigned BIP-174 PSBT. You sign that PSBT elsewhere. xpubs, xprvs, and WIF keys are refused. |
+
+Tool 02 day-count tables still copy the vendored export
+`web/data/p2mr_blockspace_tool02_v7.json`. The block-961,000 figures sit in
+the Lab progress panel as `CONFIRMED_PARTIAL` research. Queueing and fees are
+out of scope for the estimator. P2MR bounds assume BIP-360 activation.
+
+## Verified Research Highlights
+
+Three panel-reviewed results sit in the Lab. Each one is labelled
+`CONFIRMED_PARTIAL`. None of them is production guidance, and none of them
+changes Bitcoin consensus.
+
+| Result | Status | Verified figures |
+| --- | --- | --- |
+| P2MR Mainnet Migration Bounds (v11) | `CONFIRMED_PARTIAL` | Null 0/480, `p = 0.002079`. Block 961,000 mainnet snapshot: `93,793,652` strictly exposed UTXOs across P2PK, P2TR, reused P2PKH/P2WPKH; `94,014,109` all exposed. P2SH/P2WSH tracked separately. 10/25/50% blockspace shares across SHRINCS, ML-DSA-65, SLH-DSA-128f, and Fireblocks PQB. SHRINCS d0 25% pre-consolidation envelope `200–979` whole days. Delayed-arrival certificates 430/432 exact. Conditional/retrospective solo fee-screen dust range `68.7%–98.4%`. |
+| Stateful Hash-Wallet Safety Invariants (v10) | `CONFIRMED_PARTIAL` | Null 0/462, `p = 1/463`. Independently verified TLA+ invariants: `209/209` critical properties, `24/24` sweeps, `13/13` injected defects caught. |
+| JPEG-Resistance Witness Bounds (v2) | `CONFIRMED_PARTIAL` | Null 0/1,560, `p = 0.001314`. `L_0 = 1,759 B`, `L_5 = 3,199 B` (`7.7341 b/B = UB_z`), `C1 = 16,480 B`. |
+
+## Library
 
 ML-KEM (FIPS 203) and ML-DSA (FIPS 204) come from
 [pyca/cryptography](https://cryptography.io) 48 or newer. The recommended
@@ -9,11 +58,15 @@ ML-DSA-65 + Ed25519 for signatures. An optional CKKS envelope
 ([TenSEAL](https://github.com/OpenMined/TenSEAL)) lets a computation agent
 sum or average numbers it cannot read.
 
+`/hash` on the live site runs SLH-DSA-SHA2-128f (FIPS 205) in the browser.
+`cryptography` 50 does not ship FIPS 205, and this library does not vendor a
+second copy.
+
 The pure-Python Kyber and Dilithium files in earlier revisions were teaching
 stubs. They hashed stand-ins and returned them as ciphertexts. They have been
-removed. Read [SECURITY.md](SECURITY.md) before using this for anything real.
+removed.
 
-## Install
+### Install
 
 ```bash
 python -m venv .venv
@@ -24,7 +77,7 @@ pip install -e ".[fhe]"          # CKKS envelope, optional
 
 Python 3.10+. No system C library to compile: `cryptography` ships wheels.
 
-## Use
+### Use
 
 ```python
 from qrclib.hybrid import (
@@ -54,7 +107,7 @@ are FIPS 203 and 204, not Round-3 Kyber or Dilithium.
 
 `encapsulate` returns `(ciphertext, shared_secret)`.
 
-## Examples
+### Examples and tests
 
 From the repository root, after `pip install -e .`:
 
@@ -73,25 +126,33 @@ pytest -q
 The Bitcoin example signs an off-chain attestation and prints a 34-byte
 `OP_RETURN` commitment. `PQAttestationSigner` does this for a P2WPKH or
 key-path P2TR output. `QuantumProtectedWallet` is the older P2PKH statement
-and warns on use. Neither changes Bitcoin consensus. The workbench hygiene
-view is separate: it classifies coins you paste or load from a file, and it can write an unsigned BIP-174 PSBT for you to sign elsewhere. It holds no key and it does not broadcast.
-The messaging
-example is not forward secret. The lattice example is approximate and assumes
-a semi-honest agent. All three limits are spelled out in
+and warns on use. Neither changes Bitcoin consensus.
+
+The messaging example is not forward secret. The lattice example is
+approximate and assumes a semi-honest agent. Those limits are spelled out in
 [SECURITY.md](SECURITY.md) and [docs/api.md](docs/api.md).
 
-## Demo
+### Web app
 
-The Next.js app in [`web/`](web/) is what [pqcl.aiya.sh](https://pqcl.aiya.sh) deploys.
-The browser runs the same X-Wing and hybrid signature constructions as `qrclib.hybrid` (`@noble/post-quantum`),
-and hashes with `@noble/hashes`.
-`/hash` runs SLH-DSA-SHA2-128f in the browser only. `cryptography` 50 does not ship FIPS 205, and this
-library does not vendor a second copy. The mailbox wire format is `QRM2`: an offer and a packet carry
-an explicit type covered by the hybrid signature, and unversioned mailbox bytes are rejected. The
-mailbox is not forward secret. The Bitcoin Lab classifies
-scripts you paste, shows published blockspace bounds from a vendored research export, shows verified PQCL Lab progress labelled `CONFIRMED_PARTIAL`, can commit 32 bytes for a P2WPKH or P2TR sighash, and can show a watch-only hygiene view of a paste or a local file. That view can also write an unsigned version-0 PSBT. You sign it in your own wallet. The page holds no key, does not broadcast, and does not read the chain. It does
-not change consensus. Pages that run that cryptography in the browser are marked Zero-Network. The envelope page
-is not, because CKKS stays in `examples/lhe_example.py`.
+```bash
+cd web
+npm install
+npm run dev
+npm run lint
+npm run test:vectors
+npm run build
+```
+
+The browser runs the same X-Wing and hybrid signature constructions as
+`qrclib.hybrid` (`@noble/post-quantum`), and hashes with `@noble/hashes`.
+The mailbox wire format is `QRM2`: an offer and a packet carry an explicit
+type covered by the hybrid signature, and unversioned mailbox bytes are
+rejected. The mailbox is not forward secret. Pages that run cryptography in
+the browser are marked Zero-Network. The envelope page is not, because CKKS
+stays in `examples/lhe_example.py`.
+
+The other live pages are Exchange, Sign, Hash, Mail, the older P2PKH Bitcoin
+page, and Envelope.
 
 ## Layout
 
@@ -104,12 +165,9 @@ src/qrclib/messaging.py  two-party mailbox
 src/qrclib/bitcoin.py    off-chain P2WPKH and P2TR attestation
 src/qrclib/exposure.py   quantum-exposure labels for scripts you already have
 src/qrclib/lhe.py        CKKS envelope (optional)
+web/                     Next.js lab deployed at pqcl.aiya.sh
+docs/                    API, implementation, and Bitcoin Lab notes
 ```
-
-Screenshots of the previous demo UI are in `screenshots/archive/`. They are
-not the current pages. The same files used to be served from
-`web/public/screenshots/` and were removed from there; nothing in the app
-referenced them.
 
 ## License
 

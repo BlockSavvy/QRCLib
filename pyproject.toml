@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "qrclib"
 version = "1.0.0"
-description = "ML-KEM, ML-DSA, X-Wing, and an optional CKKS envelope."
+description = "Hybrid post-quantum crypto and a Bitcoin Lab for exposure, bounds, attestation, and hygiene."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "BlockSavvy", email = "m@aiya.sh" }]
-keywords = ["ml-kem", "ml-dsa", "post-quantum", "x-wing", "fips-203", "fips-204"]
+keywords = ["ml-kem", "ml-dsa", "slh-dsa", "post-quantum", "x-wing", "fips-203", "fips-204", "fips-205", "bitcoin"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "License :: OSI Approved :: MIT License",
@@ -24,7 +24,8 @@ fhe = ["tenseal>=0.3.16"]
 dev = ["pytest>=8"]
 
 [project.urls]
-Homepage = "https://github.com/BlockSavvy/QRCLib"
+Homepage = "https://pqcl.aiya.sh"
+Documentation = "https://pqcl.aiya.sh/workbench"
 Repository = "https://github.com/BlockSavvy/QRCLib"
 
 [tool.setuptools.packages.find]
