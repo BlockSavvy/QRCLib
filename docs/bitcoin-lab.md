@@ -31,11 +31,14 @@ Choose a published blockspace share (10%, 25%, 50%, or 100%) and a target
 (P2MR or Fireblocks PQB). The estimator copies day counts from
 `web/data/p2mr_blockspace_tool02_v7.json`. The Attack Lab compares a claimed
 day count with the published floor and refuses a count under that floor.
-P2MR bounds assume BIP-360 activation. Queueing and fees are out of scope.
+P2MR bounds assume BIP-360 activation. Queueing and fees are out of scope
+for these v7 tables.
 
 The Lab progress panel records the verified P2MR Mainnet Migration Bounds
-(v11, `CONFIRMED_PARTIAL`) at block 961,000. Those figures are research-only.
-The vendored day-count export stays the source for the estimator tables.
+(v14, `CONFIRMED`, full claim level) at block 961,000. Those figures are
+research-only. The vendored day-count export stays the source for the
+estimator tables. Full v14 figures, caveats, lineage, and receipts are in
+[p2mr-migration-bounds.md](p2mr-migration-bounds.md).
 
 ### Tool 03 — Attestation & PSBT Proof Studio
 
@@ -55,12 +58,15 @@ xpubs, xprvs, WIF keys, and descriptors that contain an extended key.
 
 ## Verified research
 
-Each result below is labelled `CONFIRMED_PARTIAL`.
+P2MR v14 is labelled `CONFIRMED`. The other two results remain labelled
+`CONFIRMED_PARTIAL`.
 
 | Result | Null test | Public-safe figures |
 | --- | --- | --- |
-| P2MR Mainnet Migration Bounds (v11) | 0/480, `p = 0.002079` | Block 961,000: `93,793,652` strictly exposed UTXOs (P2PK, P2TR, reused P2PKH/P2WPKH); `94,014,109` all exposed; P2SH/P2WSH separate. Shares 10/25/50% across SHRINCS, ML-DSA-65, SLH-DSA-128f, Fireblocks PQB. SHRINCS d0 25% pre-consolidation envelope `200–979` whole days. Delayed-arrival certificates 430/432 exact. Conditional/retrospective solo fee-screen dust range `68.7%–98.4%`. |
+| P2MR Mainnet Migration Bounds (v14) | 0/840, `p = 0.0011890606420927466` | Block 961,000 (2026-08-04 UTC): strict reuse `93,793,652` outputs; all exposed `94,014,109` outputs (P2PK `44,634`; P2PKH `17,455,108`; P2WPKH `22,193,221`; P2TR `54,321,146`). Envelope `162/162` exact. Delayed `432/432` exact. Closed all-exposed SHRINCS depth-1 10% detail row: `341,018` blocks = `2,368.180556` days. Fee-conditioned coverage without subsidy `0.016030562`–`0.333396448` (`1.603%`–`33.340%`). |
 | Stateful Hash-Wallet Safety Invariants (v10) | 0/462, `p = 1/463` | TLA+ invariants: `209/209` critical properties, `24/24` sweeps, `13/13` injected defects caught. |
 | JPEG-Resistance Witness Bounds (v2) | 0/1,560, `p = 0.001314` | `L_0 = 1,759 B`, `L_5 = 3,199 B` (`7.7341 b/B = UB_z`), `C1 = 16,480 B`. |
 
-The fee screen is conditional and retrospective. It is not a causal estimate.
+The v14 fee-market elasticity is conditional. It is not a causal estimate.
+The short-run training CI includes zero. Full unsponsored migration is
+infeasible in all 216 coverage scenarios.

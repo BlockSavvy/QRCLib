@@ -36,7 +36,7 @@ export function toolCopy(id: ToolId): string {
     return "Paste addresses, scriptPubKeys, or outputs. The score uses the rules in the output pane. Nothing is looked up.";
   }
   if (id === "02") {
-    return "Shows published day bounds from one research export. Four shares. Assumes BIP-360 activation. Queueing and fees are out of scope.";
+    return "Shows published day bounds from one research export. Four shares. Assumes BIP-360 activation. Queueing and fees are out of scope for these tables. The Lab progress panel records P2MR v14 as CONFIRMED.";
   }
   if (id === "04") {
     return "Load addresses, scriptPubKeys, a Bitcoin Core listunspent file, or the documented CSV. Rules are Tool 01's. Nothing is looked up. This view can write an unsigned PSBT. You sign it in your own wallet. It does not broadcast.";

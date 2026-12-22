@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### P2MR v14
+
+The Lab progress panel, README, Bitcoin Lab notes, and security notes now
+record P2MR Mainnet Migration Bounds v14 as `CONFIRMED` at full claim level
+(run `2026-12-21-1711-p2mr-mainnet-bounds-v14`). Tool 02 still copies the
+vendored v7 day-count export. Production signing and key generation are
+unchanged.
+
 ### Documentation
 
 The README, Bitcoin Lab notes, security notes, and package metadata now match

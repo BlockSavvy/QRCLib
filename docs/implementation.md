@@ -87,6 +87,8 @@ is the browser attestation studio. Tool 04 reuses the Tool 01 labels on a
 paste or a local file. In the browser it can write an unsigned BIP-174
 version-0 PSBT for coins whose value and script are known. You sign that PSBT
 elsewhere. The page does not sign, broadcast, or read the chain. The Python
-library does not build this PSBT. Research figures on the Lab are labelled
-`CONFIRMED_PARTIAL` and stay behind the production crypto firewall. See
-[bitcoin-lab.md](bitcoin-lab.md).
+library does not build this PSBT. Research figures on the Lab keep the panel
+status each run recorded: P2MR v14 is `CONFIRMED` at full claim level, and the
+other two results remain `CONFIRMED_PARTIAL`. They stay behind the production
+crypto firewall. See [bitcoin-lab.md](bitcoin-lab.md) and
+[p2mr-migration-bounds.md](p2mr-migration-bounds.md).

@@ -407,6 +407,11 @@ export function BlockspaceTool() {
                 Jump to verified PQCL Lab progress
               </a>
             </p>
+            <p className="text-xs leading-relaxed text-muted" data-testid="p2mr-v14-pointer">
+              These day-count tables copy the vendored v7 export. The verified mainnet census at block 961,000 is P2MR
+              v14, labelled CONFIRMED at full claim level, in the Lab progress panel. Those v14 figures are research-only
+              and assume BIP-360 activation.
+            </p>
             <div id="blockspace-chart">
               <BoundsChart
                 rows={migrationBars(target)}
@@ -478,6 +483,10 @@ export function BlockspaceTool() {
         </h2>
         <div className="mt-4 space-y-3 text-sm leading-relaxed">
           <p className="text-paper">A 3-skeptic panel recorded this status for run {record.runId}.</p>
+          <p className="text-muted">
+            This CONFIRMED_PARTIAL label belongs to the vendored v7 export. The verified mainnet census at block 961,000
+            is P2MR v14, labelled CONFIRMED at full claim level, in the Lab progress panel.
+          </p>
           <p className="text-muted">
             Private lab run {record.runId}. Recorded under claims/{record.runId} in the private lab repository. This page
             does not link to it.
