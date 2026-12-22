@@ -6,7 +6,7 @@ import { CryptoFirewall } from "@/components/crypto-firewall";
 import { LabCta } from "@/components/lab-cta";
 import { LAB_TOOLS } from "@/components/tool-picker";
 import { Action, Note, Panel, Reading } from "@/components/ui";
-import { HASH_WALLET_V10, JPEG_V2, P2MR_V11 } from "@/lib/lab-progress";
+import { HASH_WALLET_V10, JPEG_V2, P2MR_V14 } from "@/lib/lab-progress";
 import { runBench, type Bench } from "@/lib/pq";
 
 const tour = [
@@ -146,19 +146,20 @@ export default function Home() {
       </section>
 
       <section className="border border-line bg-panel p-4 sm:p-5">
-        <p className="font-mono text-[11px] tracking-wide text-brass">PQCL LAB · {P2MR_V11.status}</p>
+        <p className="font-mono text-[11px] tracking-wide text-brass">PQCL LAB · {P2MR_V14.status}</p>
         <h2 className="mt-1 text-xl font-medium">Verified research, labelled honestly</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-          Three panel-reviewed results sit in the Lab. Each one is {P2MR_V11.status}. Research bounds stay research-only.
+          Three panel-reviewed results sit in the Lab. P2MR {P2MR_V14.version} is {P2MR_V14.status} at claim level{" "}
+          {P2MR_V14.claimLevel}. The other two remain {HASH_WALLET_V10.status}. Research bounds stay research-only.
         </p>
         <ul className="mt-4 grid gap-3 md:grid-cols-3">
           <li className="border border-line bg-ink p-3">
-            <p className="text-sm text-paper">{P2MR_V11.title}</p>
+            <p className="text-sm text-paper">{P2MR_V14.title}</p>
             <p className="mt-2 font-mono text-xs text-brass-2">
-              {P2MR_V11.version} · {P2MR_V11.status}
+              {P2MR_V14.version} · {P2MR_V14.status}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-muted">
-              Mainnet snapshot at block {P2MR_V11.snapshotBlock}: {P2MR_V11.strictlyExposed} strictly exposed UTXOs.
+              Mainnet snapshot at block {P2MR_V14.snapshotBlock}: {P2MR_V14.strictlyExposed} strict-reuse outputs.
             </p>
           </li>
           <li className="border border-line bg-ink p-3">

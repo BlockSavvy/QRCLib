@@ -33,21 +33,34 @@ in [docs/bitcoin-lab.md](docs/bitcoin-lab.md).
 | 04 | Watch-Only Quantum-Hygiene Wallet | Local paste or file import, Tool 01 labels, and an unsigned BIP-174 PSBT. You sign that PSBT elsewhere. xpubs, xprvs, and WIF keys are refused. |
 
 Tool 02 day-count tables still copy the vendored export
-`web/data/p2mr_blockspace_tool02_v7.json`. The block-961,000 figures sit in
-the Lab progress panel as `CONFIRMED_PARTIAL` research. Queueing and fees are
-out of scope for the estimator. P2MR bounds assume BIP-360 activation.
+`web/data/p2mr_blockspace_tool02_v7.json`. The block-961,000 mainnet census
+sits in the Lab progress panel as P2MR v14 `CONFIRMED` research at full claim
+level. Queueing and fees are out of scope for the v7 estimator tables. P2MR
+bounds assume BIP-360 activation. Full notes are in
+[docs/p2mr-migration-bounds.md](docs/p2mr-migration-bounds.md).
 
 ## Verified Research Highlights
 
-Three panel-reviewed results sit in the Lab. Each one is labelled
-`CONFIRMED_PARTIAL`. None of them is production guidance, and none of them
-changes Bitcoin consensus.
+Three panel-reviewed results sit in the Lab. P2MR v14 is labelled `CONFIRMED`.
+The other two remain labelled `CONFIRMED_PARTIAL`. None of them is production
+guidance, and none of them changes Bitcoin consensus.
 
 | Result | Status | Verified figures |
 | --- | --- | --- |
-| P2MR Mainnet Migration Bounds (v11) | `CONFIRMED_PARTIAL` | Null 0/480, `p = 0.002079`. Block 961,000 mainnet snapshot: `93,793,652` strictly exposed UTXOs across P2PK, P2TR, reused P2PKH/P2WPKH; `94,014,109` all exposed. P2SH/P2WSH tracked separately. 10/25/50% blockspace shares across SHRINCS, ML-DSA-65, SLH-DSA-128f, and Fireblocks PQB. SHRINCS d0 25% pre-consolidation envelope `200–979` whole days. Delayed-arrival certificates 430/432 exact. Conditional/retrospective solo fee-screen dust range `68.7%–98.4%`. |
+| P2MR Mainnet Migration Bounds (v14) | `CONFIRMED` | Full claim level. Run `2026-12-21-1711-p2mr-mainnet-bounds-v14`. Null 0/840, `p = 0.0011890606420927466`. Block 961,000 mainnet snapshot (2026-08-04 UTC): strict reuse `93,793,652` outputs; all exposed `94,014,109` outputs (P2PK `44,634`; P2PKH `17,455,108`; P2WPKH `22,193,221`; P2TR `54,321,146`). Ownership envelope exact on `162/162` rows. Delayed arrivals exact on `432/432` rows. Closed all-exposed SHRINCS depth-1 10% detail row: `341,018` blocks = `2,368.180556` days. Fee-conditioned coverage without subsidy `0.016030562`–`0.333396448` (`1.603%`–`33.340%`); full unsponsored migration infeasible in all `216` scenarios. |
 | Stateful Hash-Wallet Safety Invariants (v10) | `CONFIRMED_PARTIAL` | Null 0/462, `p = 1/463`. Independently verified TLA+ invariants: `209/209` critical properties, `24/24` sweeps, `13/13` injected defects caught. |
 | JPEG-Resistance Witness Bounds (v2) | `CONFIRMED_PARTIAL` | Null 0/1,560, `p = 0.001314`. `L_0 = 1,759 B`, `L_5 = 3,199 B` (`7.7341 b/B = UB_z`), `C1 = 16,480 B`. |
+
+P2MR v14 caveats, kept with the headline: best-case sponsored minimums assume
+reserved block space and BIP-360 activation (144 blocks/day); the real wallet
+ownership graph is `UNKNOWN` (bracketed `pool <= detail <= solo`); conditional
+ARX fee-market elasticity is not causal (the short-run training CI includes
+zero; the post-snapshot window 2026-08-04 to 2026-12-18 beats persistence);
+SHRINCS is a draft (BIP-363) with an author-stated security target; WOTS+C and
+Fireblocks PQB proxy security levels are `UNKNOWN`. Lineage: v12 was
+`CONFIRMED_PARTIAL` (PR #8); v13 failed its null test (`40/840`) because of a
+lab checker candidate-mode gap and is recorded as failed, never rescued; v14
+is a fresh run on the unchanged package.
 
 ## Library
 
@@ -166,7 +179,7 @@ src/qrclib/bitcoin.py    off-chain P2WPKH and P2TR attestation
 src/qrclib/exposure.py   quantum-exposure labels for scripts you already have
 src/qrclib/lhe.py        CKKS envelope (optional)
 web/                     Next.js lab deployed at pqcl.aiya.sh
-docs/                    API, implementation, and Bitcoin Lab notes
+docs/                    API, implementation, Bitcoin Lab, and P2MR v14 notes
 ```
 
 ## License
