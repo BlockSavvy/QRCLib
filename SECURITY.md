@@ -30,7 +30,8 @@ and BIP/Delving drafts. They never become unstandardized signing code.
 
 The live Bitcoin Lab at https://pqcl.aiya.sh/workbench shows those research
 results with the panel status each run recorded. P2MR v14 is `CONFIRMED` at
-full claim level. The hash-wallet and JPEG results remain `CONFIRMED_PARTIAL`.
+full claim level, and JPEG v5 is `CONFIRMED` at full claim level. The
+hash-wallet result remains `CONFIRMED_PARTIAL`.
 Neither label is production guidance.
 
 ## What "hybrid" means here

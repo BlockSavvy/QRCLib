@@ -1,5 +1,5 @@
 import { CryptoFirewall } from "@/components/crypto-firewall";
-import { HASH_WALLET_V10, JPEG_V2, P2MR_V14 } from "@/lib/lab-progress";
+import { HASH_WALLET_V10, JPEG_V5, P2MR_V14 } from "@/lib/lab-progress";
 
 function StatusBadge({ status }: { status: string }) {
   return (
@@ -29,7 +29,8 @@ export function LabProgress() {
         <h2 className="mt-2 text-lg font-medium">Verified Research & Progress</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           These three results are independently reviewed lab runs. P2MR v14 is labelled {P2MR_V14.status} at claim level{" "}
-          {P2MR_V14.claimLevel}. The other two remain labelled {HASH_WALLET_V10.status}. None of them is production
+          {P2MR_V14.claimLevel}, and JPEG v5 is labelled {JPEG_V5.status} at claim level {JPEG_V5.claimLevel}. The
+          hash-wallet result remains labelled {HASH_WALLET_V10.status}. None of them is production
           guidance, and none of them changes Bitcoin consensus.
         </p>
       </div>
@@ -119,19 +120,45 @@ export function LabProgress() {
         </p>
       </article>
 
-      <article className="space-y-3 border border-line bg-ink p-4" data-testid="lab-jpeg-v2">
+      <article className="space-y-3 border border-line bg-ink p-4" data-testid="lab-jpeg-v5">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-base font-medium text-paper">
-            {JPEG_V2.title} ({JPEG_V2.version})
+            {JPEG_V5.title} ({JPEG_V5.version})
           </h3>
-          <StatusBadge status={JPEG_V2.status} />
+          <StatusBadge status={JPEG_V5.status} />
         </div>
         <p className="text-sm leading-relaxed text-muted">
-          {JPEG_V2.source}. Null test {JPEG_V2.nullTest}, p = {JPEG_V2.pValue}.
+          {JPEG_V5.source}. Run {JPEG_V5.runId}. Null test {JPEG_V5.nullTest}, p = {JPEG_V5.pValue}.
         </p>
         <p className="text-sm leading-relaxed text-paper">
-          Certified bounds L_0 = {JPEG_V2.l0}, L_5 = {JPEG_V2.l5} ({JPEG_V2.ubz} = UB_z), C1 = {JPEG_V2.c1}.
+          Per fixed public key, per signature. ML-DSA-65: honest key R_0 = {JPEG_V5.mldsaR0}, honest-key L_0(16) ={" "}
+          {JPEG_V5.mldsaL0k16}, malicious key R_5 = {JPEG_V5.mldsaR5} (tight on the z-plane). SLH-DSA-SHA2-128f:{" "}
+          {JPEG_V5.slhdsa} (tight). SHRINCS stateless: {JPEG_V5.shrincsStateless} (tight). SHRINCS stateful depth 1:{" "}
+          {JPEG_V5.shrincsStatefulCompliant} free-choice for a compliant signer; {JPEG_V5.shrincsStatefulMaliciousR} /{" "}
+          {JPEG_V5.shrincsStatefulMaliciousRCtr} for a malicious key holder.
         </p>
+        <p className="text-sm leading-relaxed text-paper">
+          M-B consensus-verifiable public-key t1 check: caps unflagged malicious-key capacity at R_4 = {JPEG_V5.mldsaR4}{" "}
+          (-{JPEG_V5.mbReduction}). Stored candidates re-verified {JPEG_V5.storedCandidates}; independent negatives
+          rejected {JPEG_V5.negatives}.
+        </p>
+        <div className="border border-line bg-panel px-3 py-3" data-testid="jpeg-caveats">
+          <p className="font-mono text-[11px] tracking-wide text-brass">DISCLOSED CAVEATS</p>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-paper">
+            <li>
+              Open honest-key ML-DSA-65 gap (D2): {JPEG_V5.d2Gap} between L_0(16) = {JPEG_V5.mldsaL0k16} and
+              UB_(0,z)(16) = {JPEG_V5.ub0zK16}.
+            </li>
+            <li>Stuffed signatures are publicly decodable. No stealth or covertness is claimed.</li>
+            <li>Compliant-signer bounds (M-A, M-C) do not constrain a malicious key holder.</li>
+            <li>SHRINCS (Draft BIP-363) and P2MR (Draft BIP-360) are drafts. Witness-discount context is hypothetical.</li>
+            <li>
+              The stateful SHRINCS 16 B / 17 B rows independently verify shrincs.review (2026-12-12/13). Lineage:{" "}
+              {JPEG_V5.priorV2}; v3 and v4 ended CONFIRMED_PARTIAL and are archived, never rescued.
+            </li>
+          </ul>
+        </div>
+        <p className="text-sm leading-relaxed text-muted">Research-only. Not production guidance.</p>
       </article>
     </section>
   );

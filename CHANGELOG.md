@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### JPEG v5
+
+The Lab progress panel, homepage research card, README, Bitcoin Lab notes,
+and security notes now record JPEG-Resistance Witness Bounds v5 as
+`CONFIRMED` at full claim level (run `2026-12-23-0620-jpeg-resistance-v5`),
+replacing the v2 `CONFIRMED_PARTIAL` entry. New public writeup:
+`docs/jpeg-resistance-bounds.md`. Production signing and key generation are
+unchanged.
+
 ### P2MR v14
 
 The Lab progress panel, README, Bitcoin Lab notes, and security notes now

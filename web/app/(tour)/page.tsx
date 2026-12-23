@@ -6,7 +6,7 @@ import { CryptoFirewall } from "@/components/crypto-firewall";
 import { LabCta } from "@/components/lab-cta";
 import { LAB_TOOLS } from "@/components/tool-picker";
 import { Action, Note, Panel, Reading } from "@/components/ui";
-import { HASH_WALLET_V10, JPEG_V2, P2MR_V14 } from "@/lib/lab-progress";
+import { HASH_WALLET_V10, JPEG_V5, P2MR_V14 } from "@/lib/lab-progress";
 import { runBench, type Bench } from "@/lib/pq";
 
 const tour = [
@@ -150,7 +150,8 @@ export default function Home() {
         <h2 className="mt-1 text-xl font-medium">Verified research, labelled honestly</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
           Three panel-reviewed results sit in the Lab. P2MR {P2MR_V14.version} is {P2MR_V14.status} at claim level{" "}
-          {P2MR_V14.claimLevel}. The other two remain {HASH_WALLET_V10.status}. Research bounds stay research-only.
+          {P2MR_V14.claimLevel}, and JPEG {JPEG_V5.version} is {JPEG_V5.status} at claim level {JPEG_V5.claimLevel}. The
+          hash-wallet result remains {HASH_WALLET_V10.status}. Research bounds stay research-only.
         </p>
         <ul className="mt-4 grid gap-3 md:grid-cols-3">
           <li className="border border-line bg-ink p-3">
@@ -172,12 +173,13 @@ export default function Home() {
             </p>
           </li>
           <li className="border border-line bg-ink p-3">
-            <p className="text-sm text-paper">{JPEG_V2.title}</p>
+            <p className="text-sm text-paper">{JPEG_V5.title}</p>
             <p className="mt-2 font-mono text-xs text-brass-2">
-              {JPEG_V2.version} · {JPEG_V2.status}
+              {JPEG_V5.version} · {JPEG_V5.status}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-muted">
-              L_0 = {JPEG_V2.l0}. L_5 = {JPEG_V2.l5}. C1 = {JPEG_V2.c1}.
+              ML-DSA-65 R_0 = {JPEG_V5.mldsaR0}, R_5 = {JPEG_V5.mldsaR5}. SLH-DSA-128f {JPEG_V5.slhdsa}. SHRINCS
+              stateless {JPEG_V5.shrincsStateless}.
             </p>
           </li>
         </ul>

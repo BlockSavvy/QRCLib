@@ -58,14 +58,14 @@ xpubs, xprvs, WIF keys, and descriptors that contain an extended key.
 
 ## Verified research
 
-P2MR v14 is labelled `CONFIRMED`. The other two results remain labelled
-`CONFIRMED_PARTIAL`.
+P2MR v14 and JPEG v5 are labelled `CONFIRMED`. The hash-wallet result remains
+labelled `CONFIRMED_PARTIAL`.
 
 | Result | Null test | Public-safe figures |
 | --- | --- | --- |
 | P2MR Mainnet Migration Bounds (v14) | 0/840, `p = 0.0011890606420927466` | Block 961,000 (2026-08-04 UTC): strict reuse `93,793,652` outputs; all exposed `94,014,109` outputs (P2PK `44,634`; P2PKH `17,455,108`; P2WPKH `22,193,221`; P2TR `54,321,146`). Envelope `162/162` exact. Delayed `432/432` exact. Closed all-exposed SHRINCS depth-1 10% detail row: `341,018` blocks = `2,368.180556` days. Fee-conditioned coverage without subsidy `0.016030562`–`0.333396448` (`1.603%`–`33.340%`). |
 | Stateful Hash-Wallet Safety Invariants (v10) | 0/462, `p = 1/463` | TLA+ invariants: `209/209` critical properties, `24/24` sweeps, `13/13` injected defects caught. |
-| JPEG-Resistance Witness Bounds (v2) | 0/1,560, `p = 0.001314` | `L_0 = 1,759 B`, `L_5 = 3,199 B` (`7.7341 b/B = UB_z`), `C1 = 16,480 B`. |
+| JPEG-Resistance Witness Bounds (v5) | 0/3,600, `p = 0.0002777` | ML-DSA-65 `R_0 = 1,759 B`, `L_0(16) = 2,136 B`, `R_5 = 3,199 B`; SLH-DSA-SHA2-128f `16,480 B`; SHRINCS stateless `5,072 B`; SHRINCS stateful depth 1 `0 B` compliant / `16 B`-`17 B` malicious. Full figures, caveats, credits, lineage, and receipts are in [jpeg-resistance-bounds.md](jpeg-resistance-bounds.md). Earlier v2 (`CONFIRMED_PARTIAL`): null 0/1,560, `p = 0.001314`. |
 
 The v14 fee-market elasticity is conditional. It is not a causal estimate.
 The short-run training CI includes zero. Full unsponsored migration is

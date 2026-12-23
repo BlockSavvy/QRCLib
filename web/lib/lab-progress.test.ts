@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   HASH_WALLET_V10,
-  JPEG_V2,
+  JPEG_V5,
+  JPEG_STATUS,
   LAB_RESULTS,
   LAB_STATUS_PARTIAL,
   P2MR_STATUS,
@@ -11,13 +12,15 @@ import {
   PRODUCTION_FIREWALL,
 } from "./lab-progress.ts";
 
-test("P2MR v14 is CONFIRMED and the other lab results stay CONFIRMED_PARTIAL", () => {
+test("P2MR v14 and JPEG v5 are CONFIRMED and the hash-wallet result stays CONFIRMED_PARTIAL", () => {
   assert.equal(P2MR_STATUS, "CONFIRMED");
   assert.equal(LAB_STATUS_PARTIAL, "CONFIRMED_PARTIAL");
   assert.equal(P2MR_V14.status, "CONFIRMED");
   assert.equal(P2MR_V14.claimLevel, "full");
   assert.equal(HASH_WALLET_V10.status, "CONFIRMED_PARTIAL");
-  assert.equal(JPEG_V2.status, "CONFIRMED_PARTIAL");
+  assert.equal(JPEG_STATUS, "CONFIRMED");
+  assert.equal(JPEG_V5.status, "CONFIRMED");
+  assert.equal(JPEG_V5.claimLevel, "full");
   assert.equal(LAB_RESULTS[0], P2MR_V14);
 
   assert.equal(P2MR_V14.snapshotBlock, "961,000");
@@ -54,13 +57,23 @@ test("P2MR v14 is CONFIRMED and the other lab results stay CONFIRMED_PARTIAL", (
   assert.equal(HASH_WALLET_V10.pValue, "1/463");
   assert.equal(HASH_WALLET_V10.source, "BlockSavvy/qrclib-v3r1t4s PR #6 merged");
 
-  assert.equal(JPEG_V2.l0, "1,759 B");
-  assert.equal(JPEG_V2.l5, "3,199 B");
-  assert.equal(JPEG_V2.ubz, "7.7341 b/B");
-  assert.equal(JPEG_V2.c1, "16,480 B");
-  assert.equal(JPEG_V2.nullTest, "0/1,560");
-  assert.equal(JPEG_V2.pValue, "0.001314");
-  assert.equal(JPEG_V2.source, "BlockSavvy/qrclib-v3r1t4s PR #5 merged");
+  assert.equal(JPEG_V5.mldsaR0, "1,759 B");
+  assert.equal(JPEG_V5.mldsaL0k16, "2,136 B");
+  assert.equal(JPEG_V5.mldsaR4, "2,911 B");
+  assert.equal(JPEG_V5.mldsaR5, "3,199 B");
+  assert.equal(JPEG_V5.slhdsa, "16,480 B");
+  assert.equal(JPEG_V5.shrincsStateless, "5,072 B");
+  assert.equal(JPEG_V5.shrincsStatefulCompliant, "0 B");
+  assert.equal(JPEG_V5.shrincsStatefulMaliciousR, "16 B");
+  assert.equal(JPEG_V5.shrincsStatefulMaliciousRCtr, "17 B");
+  assert.equal(JPEG_V5.mbReduction, "288 B");
+  assert.equal(JPEG_V5.d2Gap, "1,037 B");
+  assert.equal(JPEG_V5.nullTest, "0/3,600");
+  assert.equal(JPEG_V5.pValue, "0.0002777");
+  assert.equal(JPEG_V5.runId, "2026-12-23-0620-jpeg-resistance-v5");
+  assert.equal(JPEG_V5.source, "BlockSavvy/qrclib-v3r1t4s PR #11");
+  assert.equal(JPEG_V5.preregSha256, "b4ae9cc2c7be164e0a6930f0815ce9ecf00a734ef47120ee35d11d85eb36c844");
+  assert.equal(JPEG_V5.nullReceiptSha256, "315de191c5cf3f36c26474e19f0b27c8e8cb16f245a5a8fe193bc3cfa685f6bf");
 
   assert.match(PRODUCTION_FIREWALL, /Production Crypto Firewall/);
   assert.match(PRODUCTION_FIREWALL, /research-only/);
@@ -72,7 +85,8 @@ test("the research panel labels P2MR v14 CONFIRMED and keeps the fee screen cond
   const data = readFileSync(new URL("./lab-progress.ts", import.meta.url), "utf8");
   assert.match(panel, /P2MR_V14\.status/);
   assert.match(panel, /HASH_WALLET_V10\.status/);
-  assert.match(panel, /JPEG_V2\.status/);
+  assert.match(panel, /JPEG_V5\.status/);
+  assert.equal(panel.includes("JPEG_V2"), false);
   assert.match(panel, /conditional/i);
   assert.match(panel, /not causal|NOT CAUSAL/i);
   assert.match(panel, /UNKNOWN/);
