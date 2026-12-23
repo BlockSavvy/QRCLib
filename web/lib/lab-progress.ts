@@ -6,6 +6,7 @@
 
 export const LAB_STATUS_PARTIAL = "CONFIRMED_PARTIAL" as const;
 export const P2MR_STATUS = "CONFIRMED" as const;
+export const JPEG_STATUS = "CONFIRMED" as const;
 
 export const PRODUCTION_FIREWALL =
   "Production Crypto Firewall: research bounds and estimators are research-only. Production QRCLib ships only NIST FIPS 203/204/205 and peer-reviewed Bitcoin standards.";
@@ -63,18 +64,34 @@ export const HASH_WALLET_V10 = {
   defects: "13/13",
 } as const;
 
-export const JPEG_V2 = {
-  id: "jpeg-v2",
+export const JPEG_V5 = {
+  id: "jpeg-v5",
   title: "JPEG-Resistance Witness Bounds",
-  version: "v2",
-  status: LAB_STATUS_PARTIAL,
-  source: "BlockSavvy/qrclib-v3r1t4s PR #5 merged",
-  nullTest: "0/1,560",
-  pValue: "0.001314",
-  l0: "1,759 B",
-  l5: "3,199 B",
-  ubz: "7.7341 b/B",
-  c1: "16,480 B",
+  version: "v5",
+  status: JPEG_STATUS,
+  claimLevel: "full",
+  source: "BlockSavvy/qrclib-v3r1t4s PR #11",
+  runId: "2026-12-23-0620-jpeg-resistance-v5",
+  nullTest: "0/3,600",
+  pValue: "0.0002777",
+  mldsaR0: "1,759 B",
+  mldsaL0k16: "2,136 B",
+  mldsaR4: "2,911 B",
+  mldsaR5: "3,199 B",
+  slhdsa: "16,480 B",
+  shrincsStateless: "5,072 B",
+  shrincsStatefulCompliant: "0 B",
+  shrincsStatefulMaliciousR: "16 B",
+  shrincsStatefulMaliciousRCtr: "17 B",
+  mbReduction: "288 B",
+  d2Gap: "1,037 B",
+  ub0zK16: "3,173 B",
+  storedCandidates: "254/254",
+  negatives: "2,104/2,104",
+  priorV2: "v2 CONFIRMED_PARTIAL (null 0/1,560)",
+  preregSha256: "b4ae9cc2c7be164e0a6930f0815ce9ecf00a734ef47120ee35d11d85eb36c844",
+  nullReceiptSha256: "315de191c5cf3f36c26474e19f0b27c8e8cb16f245a5a8fe193bc3cfa685f6bf",
+  gateCommit: "e213d2e9",
 } as const;
 
-export const LAB_RESULTS = [P2MR_V14, HASH_WALLET_V10, JPEG_V2] as const;
+export const LAB_RESULTS = [P2MR_V14, HASH_WALLET_V10, JPEG_V5] as const;

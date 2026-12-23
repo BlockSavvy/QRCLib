@@ -22,7 +22,8 @@ frame as `qrclib.messaging`. Hashes use `@noble/hashes`.
   xpubs, xprvs, and WIF keys.
 
 The Lab also shows the verified PQCL research results with the panel status
-each run recorded (P2MR v14 `CONFIRMED`; the other two `CONFIRMED_PARTIAL`),
+each run recorded (P2MR v14 and JPEG v5 `CONFIRMED`; the hash-wallet result
+`CONFIRMED_PARTIAL`),
 with the production crypto firewall note. Pages that do
 that work carry a Zero-Network line. The envelope page does not: CKKS is not
 evaluated here. Run `python examples/lhe_example.py` after

@@ -41,15 +41,15 @@ bounds assume BIP-360 activation. Full notes are in
 
 ## Verified Research Highlights
 
-Three panel-reviewed results sit in the Lab. P2MR v14 is labelled `CONFIRMED`.
-The other two remain labelled `CONFIRMED_PARTIAL`. None of them is production
+Three panel-reviewed results sit in the Lab. P2MR v14 and JPEG v5 are
+labelled `CONFIRMED`. The hash-wallet result remains labelled `CONFIRMED_PARTIAL`. None of them is production
 guidance, and none of them changes Bitcoin consensus.
 
 | Result | Status | Verified figures |
 | --- | --- | --- |
 | P2MR Mainnet Migration Bounds (v14) | `CONFIRMED` | Full claim level. Run `2026-12-21-1711-p2mr-mainnet-bounds-v14`. Null 0/840, `p = 0.0011890606420927466`. Block 961,000 mainnet snapshot (2026-08-04 UTC): strict reuse `93,793,652` outputs; all exposed `94,014,109` outputs (P2PK `44,634`; P2PKH `17,455,108`; P2WPKH `22,193,221`; P2TR `54,321,146`). Ownership envelope exact on `162/162` rows. Delayed arrivals exact on `432/432` rows. Closed all-exposed SHRINCS depth-1 10% detail row: `341,018` blocks = `2,368.180556` days. Fee-conditioned coverage without subsidy `0.016030562`–`0.333396448` (`1.603%`–`33.340%`); full unsponsored migration infeasible in all `216` scenarios. |
 | Stateful Hash-Wallet Safety Invariants (v10) | `CONFIRMED_PARTIAL` | Null 0/462, `p = 1/463`. Independently verified TLA+ invariants: `209/209` critical properties, `24/24` sweeps, `13/13` injected defects caught. |
-| JPEG-Resistance Witness Bounds (v2) | `CONFIRMED_PARTIAL` | Null 0/1,560, `p = 0.001314`. `L_0 = 1,759 B`, `L_5 = 3,199 B` (`7.7341 b/B = UB_z`), `C1 = 16,480 B`. |
+| JPEG-Resistance Witness Bounds (v5) | `CONFIRMED` | Full claim level. Run `2026-12-23-0620-jpeg-resistance-v5`. Null 0/3,600, `p = 0.0002777`. Per fixed public key, per signature: ML-DSA-65 honest key `R_0 = 1,759 B`, honest-key `L_0(16) = 2,136 B`, malicious key `R_5 = 3,199 B` (tight on the `z`-plane); SLH-DSA-SHA2-128f `16,480 B` tight; SHRINCS stateless `5,072 B` tight; SHRINCS stateful depth 1 `0 B` free-choice for a compliant signer, `16 B` / `17 B` for a malicious key holder. M-B consensus-verifiable `t1` check cuts the malicious-key maximum by `288 B` (to `2,911 B`). Honest-key ML-DSA-65 gap D2 open. |
 
 P2MR v14 caveats, kept with the headline: best-case sponsored minimums assume
 reserved block space and BIP-360 activation (144 blocks/day); the real wallet
@@ -61,6 +61,16 @@ Fireblocks PQB proxy security levels are `UNKNOWN`. Lineage: v12 was
 `CONFIRMED_PARTIAL` (PR #8); v13 failed its null test (`40/840`) because of a
 lab checker candidate-mode gap and is recorded as failed, never rescued; v14
 is a fresh run on the unchanged package.
+
+JPEG v5 caveats, kept with the headline: the honest-key ML-DSA-65 gap between
+`L_0(16) = 2,136 B` and `UB_{0,z}(16) = 3,173 B` (`1,037 B`) remains open;
+stuffed signatures are publicly decodable, and no stealth is claimed;
+compliant-signer bounds do not constrain a malicious key holder; SHRINCS is a
+draft (BIP-363). The stateful SHRINCS `16 B` / `17 B` rows independently
+verify `shrincs.review` (2026-12-12/13). Lineage: v2 was
+`CONFIRMED_PARTIAL`; v3 and v4 ended `CONFIRMED_PARTIAL` and are archived,
+never rescued; v5 is a fresh run. Full notes are in
+[docs/jpeg-resistance-bounds.md](docs/jpeg-resistance-bounds.md).
 
 ## Library
 
@@ -179,7 +189,7 @@ src/qrclib/bitcoin.py    off-chain P2WPKH and P2TR attestation
 src/qrclib/exposure.py   quantum-exposure labels for scripts you already have
 src/qrclib/lhe.py        CKKS envelope (optional)
 web/                     Next.js lab deployed at pqcl.aiya.sh
-docs/                    API, implementation, Bitcoin Lab, and P2MR v14 notes
+docs/                    API, implementation, Bitcoin Lab, P2MR v14, and JPEG v5 notes
 ```
 
 ## License
